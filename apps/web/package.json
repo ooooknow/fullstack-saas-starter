@@ -13,17 +13,17 @@
     "@starter/contract": "workspace:*",
     "@starter/i18n": "workspace:*",
     "@starter/ui": "workspace:*",
-    "next": "^15.2.4",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^22.13.4",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "autoprefixer": "^10.4.20",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.3",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3"
   }
 }

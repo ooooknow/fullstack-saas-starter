@@ -1,25 +1,43 @@
 import "dotenv/config";
+import { Redis } from "ioredis";
 import { buildApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
+import { createDatabase } from "./db/client.js";
+import { RedisTokenBlacklistStore } from "./modules/auth/token-blacklist.js";
 
-async function main() {
-  const env = loadEnv();
-  const app = await buildApp({ env });
+const env = loadEnv();
+const { db, pool } = createDatabase(env.DATABASE_URL);
+const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
+const tokenBlacklist = new RedisTokenBlacklistStore(redis);
 
-  const shutdown = async (signal: string) => {
-    app.log.info({ signal }, "Gracefully shutting down API server...");
-    await app.close();
-    process.exit(0);
-  };
+const app = await buildApp({
+  env,
+  db,
+  redis,
+  tokenBlacklist,
+});
 
-  process.on("SIGINT", () => void shutdown("SIGINT"));
-  process.on("SIGTERM", () => void shutdown("SIGTERM"));
-
-  await app.listen({ host: env.API_HOST, port: env.API_PORT });
-  app.log.info(`API ready at http://${env.API_HOST}:${env.API_PORT} (Docs: /docs)`);
+async function shutdown(signal: string) {
+  app.log.info({ signal }, "Gracefully shutting down starter API");
+  await app.close();
+  await redis.quit();
+  await pool.end();
+  process.exit(0);
 }
 
-main().catch((err) => {
-  console.error("Failed to boot API:", err);
-  process.exit(1);
+process.on("SIGINT", () => {
+  void shutdown("SIGINT");
 });
+process.on("SIGTERM", () => {
+  void shutdown("SIGTERM");
+});
+
+try {
+  await app.listen({ host: env.API_HOST, port: env.API_PORT });
+  app.log.info(`Starter API listening at http://${env.API_HOST}:${env.API_PORT} (docs: /docs)`);
+} catch (error) {
+  app.log.error(error);
+  await redis.quit().catch(() => undefined);
+  await pool.end().catch(() => undefined);
+  process.exit(1);
+}

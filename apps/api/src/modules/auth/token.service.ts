@@ -1,6 +1,7 @@
-import { SignJWT, jwtVerify } from "jose";
+import { jwtVerify, SignJWT } from "jose";
 import { nanoid } from "nanoid";
 import type { AppEnv } from "../../config/env.js";
+import { AppError } from "../../shared/errors.js";
 
 export interface TokenClaims {
   sub: string;
@@ -8,6 +9,7 @@ export interface TokenClaims {
   planTier: "FREE" | "PRO";
   jti: string;
   type: "access" | "refresh";
+  exp: number;
 }
 
 export class JwtTokenService {
@@ -57,24 +59,46 @@ export class JwtTokenService {
   }
 
   async verifyAccess(token: string): Promise<TokenClaims> {
-    const { payload } = await jwtVerify(token, this.accessKey);
-    return {
-      sub: String(payload.sub),
-      role: payload.role as "USER" | "ADMIN",
-      planTier: payload.planTier as "FREE" | "PRO",
-      jti: String(payload.jti),
-      type: "access",
-    };
+    try {
+      const { payload } = await jwtVerify(token, this.accessKey);
+      if (payload.type !== "access" || !payload.sub || !payload.jti) {
+        throw new AppError(401, "INVALID_TOKEN", "Invalid access token");
+      }
+      return {
+        sub: String(payload.sub),
+        role: payload.role as "USER" | "ADMIN",
+        planTier: payload.planTier as "FREE" | "PRO",
+        jti: String(payload.jti),
+        type: "access",
+        exp: typeof payload.exp === "number" ? payload.exp : 0,
+      };
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(401, "INVALID_TOKEN", "Access token is invalid or expired");
+    }
   }
 
   async verifyRefresh(token: string): Promise<TokenClaims> {
-    const { payload } = await jwtVerify(token, this.refreshKey);
-    return {
-      sub: String(payload.sub),
-      role: payload.role as "USER" | "ADMIN",
-      planTier: payload.planTier as "FREE" | "PRO",
-      jti: String(payload.jti),
-      type: "refresh",
-    };
+    try {
+      const { payload } = await jwtVerify(token, this.refreshKey);
+      if (payload.type !== "refresh" || !payload.sub || !payload.jti) {
+        throw new AppError(401, "INVALID_REFRESH_TOKEN", "Invalid refresh token");
+      }
+      return {
+        sub: String(payload.sub),
+        role: payload.role as "USER" | "ADMIN",
+        planTier: payload.planTier as "FREE" | "PRO",
+        jti: String(payload.jti),
+        type: "refresh",
+        exp: typeof payload.exp === "number" ? payload.exp : 0,
+      };
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      throw new AppError(401, "INVALID_REFRESH_TOKEN", "Refresh token is invalid or expired");
+    }
+  }
+
+  remainingTtlSeconds(claims: TokenClaims, nowMs = Date.now()): number {
+    return Math.max(1, Math.ceil(claims.exp - nowMs / 1000));
   }
 }

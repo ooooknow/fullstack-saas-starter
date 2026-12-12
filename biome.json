@@ -1,28 +1,39 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "ignore": [
-      "node_modules",
-      "dist",
-      ".next",
-      ".turbo",
-      "playwright-report",
-      "test-results",
-      "e2e/.auth",
-      ".agents",
-      ".claude",
-      ".codebuddy",
-      ".codex",
-      ".cursor",
-      ".trae",
-      ".windsurf",
-      "scripts"
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/.next",
+      "!**/.turbo",
+      "!**/playwright-report",
+      "!**/test-results",
+      "!**/e2e/.auth",
+      "!**/.agents",
+      "!**/.claude",
+      "!**/.codebuddy",
+      "!**/.codex",
+      "!**/.cursor",
+      "!**/.trae",
+      "!**/.windsurf",
+      "!**/.spec-workflow",
+      "!**/.zcf",
+      "!**/scripts",
+      "!**/*.md",
+      "!**/*.yaml",
+      "!**/*.yml"
     ]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "formatter": {
     "enabled": true,
@@ -33,7 +44,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "suspicious": {
         "noExplicitAny": "error"
       }

@@ -1,20 +1,49 @@
+import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
+import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import scalarReference from "@scalar/fastify-api-reference";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
-  type ZodTypeProvider,
   jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
+  type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { type AppEnv, loadEnv } from "./config/env.js";
+import type { AppDatabase } from "./db/client.js";
+import { createAuthenticateHook } from "./modules/auth/auth.guard.js";
+import { registerAuthRoutes } from "./modules/auth/auth.route.js";
+import {
+  AuthService,
+  type AuthUserRepository,
+  DrizzleAuthUserRepository,
+  InMemoryAuthUserRepository,
+} from "./modules/auth/auth.service.js";
+import { JwtTokenService } from "./modules/auth/token.service.js";
+import {
+  InMemoryTokenBlacklistStore,
+  type TokenBlacklistStore,
+} from "./modules/auth/token-blacklist.js";
 import { registerHealthRoutes } from "./modules/health/health.route.js";
+import { registerQuotaRoutes } from "./modules/quota/quota.route.js";
 import { AppError } from "./shared/errors.js";
+import {
+  InMemoryQuotaRedis,
+  QuotaLimiterService,
+  type QuotaPolicy,
+  type RedisEvalLike,
+} from "./shared/quota-limiter.js";
+import { MAX_UPLOAD_SIZE_BYTES } from "./shared/storage/storage.port.js";
 
 export interface BuildAppOptions {
   env?: AppEnv;
   serviceName?: string;
+  db?: AppDatabase;
+  authUsersRepo?: AuthUserRepository;
+  redis?: RedisEvalLike;
+  tokenBlacklist?: TokenBlacklistStore;
+  quotaPolicies?: readonly QuotaPolicy[];
 }
 
 /**
@@ -30,9 +59,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
+  await app.register(cookie);
   await app.register(cors, {
     origin: [env.WEB_ORIGIN, env.ADMIN_ORIGIN],
     credentials: true,
+  });
+  await app.register(multipart, {
+    limits: {
+      fileSize: MAX_UPLOAD_SIZE_BYTES,
+      files: 1,
+    },
   });
 
   await app.register(swagger, {
@@ -60,6 +96,23 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         requestId: request.id,
       });
     }
+
+    const fastifyErr = err as { code?: string; statusCode?: number; validation?: unknown };
+    if (fastifyErr.code === "FST_REQ_FILE_TOO_LARGE") {
+      return reply.status(413).send({
+        code: "FILE_TOO_LARGE",
+        message: "Uploaded file exceeds maximum allowed size",
+        requestId: request.id,
+      });
+    }
+    if (fastifyErr.validation || fastifyErr.statusCode === 400) {
+      return reply.status(400).send({
+        code: "VALIDATION_ERROR",
+        message: err instanceof Error ? err.message : "Invalid request payload",
+        requestId: request.id,
+      });
+    }
+
     request.log.error({ err }, "Unhandled server error");
     return reply.status(500).send({
       code: "INTERNAL_SERVER_ERROR",
@@ -69,6 +122,28 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
 
   registerHealthRoutes(app, options.serviceName ?? "fullstack-saas-starter-api");
+
+  const tokenService = new JwtTokenService(env);
+  const tokenBlacklist = options.tokenBlacklist ?? new InMemoryTokenBlacklistStore();
+  const authenticate = createAuthenticateHook({
+    tokenService,
+    blacklist: tokenBlacklist,
+  });
+
+  const usersRepo =
+    options.authUsersRepo ??
+    (options.db ? new DrizzleAuthUserRepository(options.db) : new InMemoryAuthUserRepository());
+  const authService = new AuthService(usersRepo, tokenService, tokenBlacklist);
+  registerAuthRoutes(app, { authService, authenticate, env });
+
+  const quotaLimiter = new QuotaLimiterService(options.redis ?? new InMemoryQuotaRedis());
+  registerQuotaRoutes(app, {
+    quotaLimiter,
+    authenticate,
+    policies: options.quotaPolicies ?? [
+      { scope: "api_action", limit: 20, windowSeconds: 60 * 60 * 24 },
+    ],
+  });
 
   return app;
 }
