@@ -15,6 +15,7 @@
 
 ## 业务 / 技术域
 
+- [生产安全与防爆破避坑](../../.agents/skills/stability-security/SKILL.md) — `@fastify/rate-limit` 自定义 `errorResponseBuilder` 必须显式返回 `statusCode: 429` 并在全局 `setErrorHandler` 放行 `429 / RATE_LIMITED`，否则会被兜底吞成 500；生产默认关闭 `/docs`，并已启用 `i18n`/`theme` 严格阻断与 `seo`/`ai-safety` 可选增强
 - [颜色主题与语义化 Token 门禁](../../.agents/skills/theme-governance/SKILL.md) — 已启用可选 `theme` 增强；所有 UI 只消费 `tokens.css` 语义化颜色类（`bg-canvas`/`bg-surface`/`text-ink`/`border-line`/`bg-brand`），防 FOUC 的 `getThemeInitScript` 须独立在无 `"use client"` 的 `theme-script.ts` 中避免 Next.js 16 RSC 服务端调用报错
 - [多语言零硬编码门禁](../../.agents/skills/i18n-governance/SKILL.md) — 已启用可选 `i18n` 增强；所有 Web/Admin 可见文案须走 `@starter/i18n`，`packages/ui` 严禁写死单一语言默认值，并由 `post-edit-check.mjs` 静态扫描兜底
 - [测试与回归避坑记忆](testing-memory.md) — 全栈四层测试高危必测点（并发 401 刷新、SSE 分片、IDOR 越权、幂等重放）与浏览器 E2E 避坑规范（严禁存放密钥）

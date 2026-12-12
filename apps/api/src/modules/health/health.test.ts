@@ -27,7 +27,28 @@ describe("@starter/api vertical-slice baseline", () => {
     const res = await app.inject({ method: "GET", url: "/api/v1/health" });
     expect(res.statusCode).toBe(200);
     expect(res.headers["x-request-id"]).toBeTruthy();
+    expect(res.headers["x-content-type-options"]).toBe("nosniff");
+    expect(res.headers["x-frame-options"]).toBe("SAMEORIGIN");
     expect(res.json().status).toBe("ok");
+    await app.close();
+  });
+
+  it("hides /docs in production and rate-limits public auth endpoints", async () => {
+    const app = await buildApp({
+      env: loadEnv({ NODE_ENV: "production", AUTH_RATE_LIMIT_MAX: "2" }),
+    });
+
+    const docsRes = await app.inject({ method: "GET", url: "/docs" });
+    expect(docsRes.statusCode).toBe(404);
+
+    const payload = { email: "missing@starter.local", password: "wrong-password-123" };
+    const r1 = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload });
+    const r2 = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload });
+    const r3 = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload });
+    expect(r1.statusCode).toBe(401);
+    expect(r2.statusCode).toBe(401);
+    expect(r3.statusCode).toBe(429);
+    expect(r3.json()).toMatchObject({ code: "RATE_LIMITED" });
     await app.close();
   });
 

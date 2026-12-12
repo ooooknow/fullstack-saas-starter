@@ -16,7 +16,9 @@
   ],
   "enhancements": [
     "i18n",
-    "theme"
+    "theme",
+    "seo",
+    "ai-safety"
   ],
   "plugins": []
 }

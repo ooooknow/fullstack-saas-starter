@@ -54,9 +54,17 @@ export function registerAuthRoutes(
   const cookieNames = deps.cookieNames ?? DEFAULT_AUTH_COOKIES;
   const typed = app.withTypeProvider<ZodTypeProvider>();
 
+  const authRateLimitConfig = {
+    rateLimit: {
+      max: deps.env.AUTH_RATE_LIMIT_MAX,
+      timeWindow: "1 minute",
+    },
+  };
+
   typed.post(
     "/api/v1/auth/register",
     {
+      config: authRateLimitConfig,
       schema: {
         tags: ["Auth"],
         summary: "Register account with dual-token session (Cookie + Bearer)",
@@ -74,6 +82,7 @@ export function registerAuthRoutes(
   typed.post(
     "/api/v1/auth/login",
     {
+      config: authRateLimitConfig,
       schema: {
         tags: ["Auth"],
         summary: "Login with email and password",
@@ -91,6 +100,7 @@ export function registerAuthRoutes(
   typed.post(
     "/api/v1/auth/refresh",
     {
+      config: authRateLimitConfig,
       schema: {
         tags: ["Auth"],
         summary: "Rotate refresh token and revoke previous jti",

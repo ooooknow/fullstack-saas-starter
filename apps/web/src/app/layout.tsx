@@ -4,10 +4,34 @@ import type { ReactNode } from "react";
 import { AppProviders } from "../providers/AppProviders";
 import "./globals.css";
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3100";
+
 export const metadata: Metadata = {
-  title: "Full-Stack SaaS Starter (PC + H5)",
+  metadataBase: new URL(APP_URL),
+  title: {
+    default: "Full-Stack SaaS Starter (PC + H5)",
+    template: "%s | Full-Stack SaaS Starter",
+  },
   description:
     "AI-Native Full-Stack TypeScript SaaS Monorepo Template (Fastify 5 + Drizzle + Next.js 16 + Tailwind 4 + Vite 8 Admin)",
+  openGraph: {
+    type: "website",
+    siteName: "Full-Stack SaaS Starter",
+    title: "Full-Stack SaaS Starter — Commercial SaaS Baseline",
+    description:
+      "Production-ready TypeScript monorepo sharing Zod 4 contracts across Next.js 16, Fastify 5, Drizzle ORM, and Vite 8 Admin.",
+    url: APP_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Full-Stack SaaS Starter — Commercial SaaS Baseline",
+    description:
+      "AI-Native full-stack SaaS baseline with unified contracts, auth, quotas, i18n, and themes.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 const THEME_INIT_SCRIPT = getThemeInitScript("starter:theme");

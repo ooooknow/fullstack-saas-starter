@@ -41,6 +41,8 @@
 - **fullstack / `fullstack-testing-skill`**：`.agents/skills/fullstack-testing-skill/SKILL.md` — TypeScript 全栈 Monorepo（Fastify 5 + Drizzle + Next.js 16 + Vite A…
 - **enhancement:i18n / `i18n-governance`**：`.agents/skills/i18n-governance/SKILL.md` — 多语言与国际化文案治理规范（仅启用 i18n 增强的项目生效）
 - **enhancement:theme / `theme-governance`**：`.agents/skills/theme-governance/SKILL.md` — 颜色主题、语义 Design Tokens 与明暗模式治理规范（仅启用 theme 增强的项目生效）
+- **enhancement:seo / `seo-governance`**：`.agents/skills/seo-governance/SKILL.md` — 公网 Web 产品 SEO、OpenGraph 社交分享卡片与爬虫协议治理规范（仅启用 seo 增强的项目生效）
+- **enhancement:ai-safety / `ai-safety-governance`**：`.agents/skills/ai-safety-governance/SKILL.md` — AI 应用安全、Prompt 注入防护、结构化输出校验与 Token 成本预算治理规范（仅启用 ai-safety 增强的项目生…
 <!-- STACK_SKILLS_END -->
 
 ## 4. 全局执行铁律

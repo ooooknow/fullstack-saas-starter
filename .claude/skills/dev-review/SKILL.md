@@ -18,11 +18,11 @@ metadata:
 
 ## 六维审计清单
 
-1. **Security & High Risk**：鉴权与资源归属防越权（IDOR）、注入/SSRF、密钥与日志脱敏、支付/配额/Webhook 幂等。
+1. **Security & High Risk**：鉴权与资源归属防越权（IDOR）、注入/SSRF、安全响应头与认证防爆破限流、生产关闭未鉴权 API 文档、密钥与日志脱敏、支付/配额/Webhook 幂等；若项目启用了 `ai-safety` 增强，加查 Prompt 边界隔离、Token 预算与结构化输出 Zod 校验。
 2. **Correctness & Edge Cases**：空值、边界条件、并发竞态、错误分支是否静默吞错、状态机一致性。
 3. **Contract & Compatibility**：前后端契约一致、数据库迁移向后兼容（Expand-Contract）、无手改生成物。
 4. **Performance & Resilience**：N+1 查询、主线程阻塞、外部调用超时预算、有界队列与资源对称清理。
-5. **Maintainability**：单函数复杂度与嵌套、命名清晰、无过度抽象或隐式全局污染；若项目启用了 `i18n` / `theme` 增强开关，分别核查 UI 可见文案是否外置至词典、色值是否全部消费语义 Token（违者记 `[MAJOR]`）。
+5. **Maintainability**：单函数复杂度与嵌套、命名清晰、无过度抽象或隐式全局污染；若项目启用了 `i18n` / `theme` / `seo` 增强开关，分别核查 UI 可见文案是否外置至词典、色值是否全部消费语义 Token、公网页面元数据与 `robots`/`sitemap` 是否完备（违者记 `[MAJOR]`）。
 6. **Tests & Verification**：四象限覆盖（正常/边界/越权异常/幂等）、无虚报结果、无删弱断言。
 
 ## 问题分级与准入标准

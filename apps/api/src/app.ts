@@ -1,6 +1,8 @@
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
 import multipart from "@fastify/multipart";
+import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import scalarReference from "@scalar/fastify-api-reference";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -60,9 +62,23 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.setSerializerCompiler(serializerCompiler);
 
   await app.register(cookie);
+  await app.register(helmet, {
+    contentSecurityPolicy: env.NODE_ENV === "production" ? undefined : false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  });
   await app.register(cors, {
     origin: [env.WEB_ORIGIN, env.ADMIN_ORIGIN],
     credentials: true,
+  });
+  await app.register(rateLimit, {
+    max: env.RATE_LIMIT_MAX,
+    timeWindow: "1 minute",
+    errorResponseBuilder: (request, context) => ({
+      statusCode: 429,
+      code: "RATE_LIMITED",
+      message: `Too many requests, please retry after ${context.after}`,
+      requestId: request.id,
+    }),
   });
   await app.register(multipart, {
     limits: {
@@ -71,17 +87,24 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     },
   });
 
-  await app.register(swagger, {
-    openapi: {
-      info: {
-        title: `${options.serviceName ?? "fullstack-saas-starter"} API`,
-        version: "1.0.0",
-      },
-    },
-    transform: jsonSchemaTransform,
-  });
+  const enableApiDocs =
+    env.ENABLE_API_DOCS !== undefined
+      ? env.ENABLE_API_DOCS === "true"
+      : env.NODE_ENV !== "production";
 
-  await app.register(scalarReference, { routePrefix: "/docs" });
+  if (enableApiDocs) {
+    await app.register(swagger, {
+      openapi: {
+        info: {
+          title: `${options.serviceName ?? "fullstack-saas-starter"} API`,
+          version: "1.0.0",
+        },
+      },
+      transform: jsonSchemaTransform,
+    });
+
+    await app.register(scalarReference, { routePrefix: "/docs" });
+  }
 
   app.addHook("onSend", async (request, reply, payload) => {
     reply.header("x-request-id", request.id);
@@ -98,6 +121,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     }
 
     const fastifyErr = err as { code?: string; statusCode?: number; validation?: unknown };
+    if (fastifyErr.statusCode === 429 || fastifyErr.code === "RATE_LIMITED") {
+      return reply.status(429).send({
+        code: "RATE_LIMITED",
+        message: err instanceof Error ? err.message : "Too many requests",
+        requestId: request.id,
+      });
+    }
     if (fastifyErr.code === "FST_REQ_FILE_TOO_LARGE") {
       return reply.status(413).send({
         code: "FILE_TOO_LARGE",

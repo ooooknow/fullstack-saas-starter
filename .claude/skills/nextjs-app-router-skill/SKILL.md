@@ -30,8 +30,10 @@ metadata:
   - Server Actions 不适合长连接 SSE Token 流；
   - 前端消费 SSE 统一使用 `fetch` + `response.body.getReader()` + `TextDecoder({ stream: true })`（注意用行缓冲处理跨 chunk 截断的 `data:` 帧）+ **`AbortController`（用户点击停止或组件卸载时立即 `abort()`）**。
 - **Middleware 保持极轻量**：`middleware.ts` 仅做多语言路由重写、轻量 Token 存在性/过期跳转与安全响应头注入，严禁在 Edge Middleware 内查重型数据库或引入大体积 Node 原生包。
+- **路由级容错边界（必配）**：应用根路由必须提供 `error.tsx`、`global-error.tsx` 与 `not-found.tsx`，避免运行时异常或无效路径回退到默认英文白屏页；且须遵守项目启用的 `i18n` 与 `theme` 语义 Token 规范。
 
 ## 4. 自检清单
 - [ ] `'use client'` 是否处于组件树最底层的交互节点？
 - [ ] 是否存在无依赖关系的连续 `await` 请求瀑布流？
 - [ ] SSE 流式组件卸载或切换会话时是否调用了 `abortController.abort()`？
+- [ ] 根路由是否已配齐 `error.tsx`、`global-error.tsx` 与 `not-found.tsx`？
