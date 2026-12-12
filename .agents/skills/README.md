@@ -15,21 +15,23 @@
 
 | 层级 | skill | applicable_flavors |
 |------|-------|-------------------|
-| **工程思想（取舍总纲）** | **engineering-philosophy**（开发方式 / 全局资产准入 / 性能维护 / 持续迭代 / AI 协作纪律） | 全栈通用 |
+| **工程思想（取舍总纲）** | **engineering-philosophy**（可读性认知负荷 / 垂直切片 / 全局资产准入 / Harness 复利） | 全栈通用 |
+| **产品分析与调研** | **product-discovery**（PR/FAQ · JTBD · 机会树 OST · 竞品差评挖掘 · Shape Up 砍范围 · AI 单位毛利，命令 `/dev-product-discovery`） | 全栈通用 |
 | AI 编排 | workflow-orchestration / context-economy / grilling / domain-modeling / codebase-design / architecture-audit / handoff / subagent-patterns / scheduled-audit / **memory** / **migration（大规模迁移/依赖升级专项）** | 双场景 |
 | **接入辅助** | **project-bootstrap**（接入后首次跑：自动分析项目 → 生成 `.agents/project/*` + 填占位符，配合 `scripts/scan-project.mjs`） | 双场景 |
-| 基础规范 | <FRAMEWORK> / api / <STATE_LIB> / component / <COMPOSABLES_LAYER> / review / code-review / testing / **browser-qa（浏览器 MCP 交互验收，命令入口 `/dev-qa-verify`）** / quality-gates / release / git-mr / **git-commit（提交生成与任务号校验）/ git-test-reset（提测 test 分支重置）/ git-release-merge（生产合并发布）** / env-debug / mcp-tools / performance / design-analysis / **design-taste（无设计稿 AI 视觉品味基线）** / ui-verification / **ui-redesign（存量 UI 审计/换肤/翻新协议）** / **security（高风险链路写码前基线）** | 双场景 |
+| 基础规范 | <FRAMEWORK> / api / <STATE_LIB> / component / <COMPOSABLES_LAYER> / review / code-review / testing / **browser-qa（浏览器 MCP 交互验收，命令入口 `/dev-qa-verify`）** / **resilience-observability（高稳定/容错/幂等/可观测三支柱）** / **interaction-craft（微交互/四态机/无障碍/防御布局）** / quality-gates / release / git-mr / **git-commit（提交生成与任务号校验）/ git-test-reset（提测 test 分支重置）/ git-release-merge（生产合并发布）** / env-debug / mcp-tools / performance（全栈前后端与 AI TTFT 性能） / design-analysis / **design-taste（无设计稿 AI 视觉品味基线）** / ui-verification / **ui-redesign（存量 UI 审计/换肤/翻新协议）** / **security（高风险链路写码前基线）** | 双场景 |
 | 交付生命周期 gate | pre-development-review（DoR）/ pre-test-check（提测 DoD）/ pre-release-review（上线 DoD）/ post-development-retrospective（blameless 复盘）；命令入口 dev-pre-* / dev-post-* | 双场景 |
 | <MULTI_PLATFORM_STACK> 专属 | <MULTI_PLATFORM_STACK> / nativebridge / ui-style(<UI_LIB> 版) / **app-review（提审合规）/ privacy-doc（隐私文档）**（命令入口 dev-app-review） | **仅 <MULTI_PLATFORM_STACK>**（在 flavors/<MULTI_PLATFORM_STACK>/skills/） |
 | admin 专属 | <UI_LIB> / vue-router / admin-layout / admin-table / admin-permission | **仅 admin-naive**（在 flavors/admin-naive/skills/） |
 | 增强（可选） | <multi-project-config> / schema / theme-color / monitoring | 双场景，按需（在 enhancements/） |
-| Subagent 定义 | planner / code-researcher / diff-reviewer / docs-sync-auditor / test-writer / **qa-verifier**（`shared/agents/`） / ui-ux-designer（`flavors/<MULTI_PLATFORM_STACK>/agents/`） | 复杂任务 WBS / 自动化测试编写 / 只读浏览器与接口 QA 验收；委派判定见 `subagent-patterns-skill.md` |
+| Subagent 定义 | planner / code-researcher / **product-researcher** / diff-reviewer / docs-sync-auditor / test-writer / **qa-verifier**（`shared/agents/`） / ui-ux-designer（`flavors/<MULTI_PLATFORM_STACK>/agents/`） | 产品竞品调研 / 复杂任务 WBS / 自动化测试编写 / 只读浏览器与接口 QA 验收；委派判定见 `subagent-patterns-skill.md` |
 
 ## 3. 通用任务路由（双场景共用）
 
 | 任务 | 必读 shared skill |
 |------|------------------|
-| 需求分析 / 新功能 / PRD | workflow-orchestration、<FRAMEWORK>、api（+ 对象对应 skill） |
+| 产品立项 / 竞品调研 / MVP 砍范围 | product-discovery、grilling（命令：`/dev-product-discovery`，配套 `product-researcher` 子代理） |
+| 需求分析 / 新功能 / PRD | workflow-orchestration、<FRAMEWORK>、api、resilience-observability（+ 对象对应 skill） |
 | BugFix | review、testing（+ 问题对应 skill） |
 | 重构 / 优化 | workflow-orchestration、<FRAMEWORK>、review、testing（+ 对象对应 skill；存量 UI 视觉翻新 → ui-redesign） |
 | PR Review | review、testing（+ diff 对应 skill） |
@@ -51,7 +53,8 @@
 - 平台能力：nativebridge（仅 <MULTI_PLATFORM_STACK>）
 - 性能：performance
 - 设计稿/视觉验收：design-analysis、ui-verification、mcp-tools
-- 无设计稿 AI 生成视觉：design-taste（本地化自 taste-skill + impeccable）
+- 无设计稿 AI 生成视觉与交互：design-taste（视觉品味）、interaction-craft（微交互、异步四态机、无障碍与防御布局）
+- 高稳定/高并发/第三方集成：resilience-observability、security、performance
 - 存量 UI 审计/换肤/翻新：ui-redesign（含 Nielsen 评分 + 防半成品收尾）
 - 高风险链路：review、testing
 
