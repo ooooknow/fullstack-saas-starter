@@ -1,6 +1,6 @@
 # Full-Stack SaaS Starter 商业化能力演进与反哺清单（Backlog）
 
-> **定位**：本仓采用 **“以战养模板”** 演进策略——先在第一战役 `../tutoro-ai-v2` 中真刀真枪开发并经受测试/压测验证，再按严格剥离红线（遵循 `.agents/skills/core/reusable-abstraction-skill.md`）将 **100% 领域无关的商业 SaaS 高复用能力** 分 5 批（`B1–B5`，共 14 项）回流沉淀到本母版。
+> **定位**：本仓采用 **“以战养模板”** 演进策略——先在业务项目中真刀真枪开发并经受测试/压测验证，再按严格剥离红线将 **100% 领域无关的商业 SaaS 高复用能力（后端底座 + 用户端通用 UI 框架 + Admin 全栈管理后台框架）** 分 5 批（`B1–B5`，共 16 项）回流沉淀到本母版。
 
 ## 当前基线（v0.4.0｜2026-12-12 已完成 B1 + B2 回流）已具备
 - Monorepo（pnpm + Turborepo 2.11 + Biome 2.6 + `AGENTS.md` + 18 个 `dev-*` 技能 + 8 个 Subagent）
@@ -23,8 +23,10 @@
 | **B2** | `B2.3` | `[x]` | `packages/ui/src/` | 商业级高复用 UI 套件（`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`） | Web + Admin 共用，严格无布尔爆炸 |
 | **B2** | `B2.4` | `[x]` | `apps/web/src/` | 通用登录/注册页、`/dashboard` 受保护布局、`AuthProvider` + TanStack Query v5 + 单飞 401 刷新接线 | 双仓全量构建与单测通过 |
 | **B3** | `B3.1` | `[ ]` | `apps/api/src/shared/` + `apps/web/src/components/ai/` | 后端通用流式对话 SSE 响应器（含断连 `AbortController` 止损）+ 前端 `useSseStream` Hook + Markdown 流式对话面板 | 首字流式渲染且支持一键中止与服务端止损 |
-| **B4** | `B4.1` | `[ ]` | `apps/api/src/shared/` + `apps/api/src/modules/billing/` + `apps/web/src/app/pricing/` | Redis IP 限流中间件（防登录爆破）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页模板 | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录 |
-| **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 可实跑的 Vite 8 Admin 运营后台（复用 `@starter/ui`：管理员登录、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测三面板 0 报错 |
+| **B3** | `B3.2` | `[ ]` | `packages/ui/src/` + `apps/web/src/` | 用户端通用 UI 框架升级：Tailwind v4 统一 Design Tokens + `lucide-react` 图标体系 + 可折叠侧边栏 `AppSidebarLayout` + `ProgressBar` + `/dashboard` 壳升级（配额进度条 + 用户菜单 + 升级 Pro 入口） | PC & H5 双视口无溢出；Web 与 Admin 共享同一套 Token 与侧边栏 |
+| **B4** | `B4.1` | `[ ]` | `apps/api/src/shared/` + `apps/api/src/modules/billing/` + `apps/web/src/app/{pricing,profile}/` | Redis IP 限流中间件（防登录爆破）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页 + `UpgradeModal` + `/profile` 账单管理页模板 | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录；双视口通过 |
+| **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 完整可实跑的 Vite 8 Admin 全栈运营后台框架（复用 `@starter/ui`：管理员登录、KPI 概览、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测 4 视图 0 报错 |
+| **B4** | `B4.3` | `[ ]` | `apps/web/src/app/page.tsx` + `components/landing/` | 高转化通用 SaaS 官网 Landing 模板（顶栏导航 / Hero / 核心能力展示 / 信任背书 / 用户口碑 / 定价 CTA / 页脚，100% 领域无关） | PC & H5 双视口视觉走查通过、0 业务耦合 |
 | **B5** | `B5.1` | `[ ]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（`storageState` 登录态复用）+ `bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口全绿 |
 | **B5** | `B5.2` | `[ ]` | `infra/` | 生产 Docker 镜像实测构建优化（含 `NEXT_PUBLIC_API_URL` build arg 与健康检查）回流 | `docker compose prod build` 一次通过 |
 | **B5** | `B5.3` | `[ ]` | 仓库发布 | 更新文档与能力矩阵，打 `v1.0.0` 正式商业母版 Tag | 10 分钟克隆启动任意新副业 SaaS |
