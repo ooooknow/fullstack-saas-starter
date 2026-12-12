@@ -36,7 +36,7 @@ export function Tabs<T extends string = string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1",
+        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1",
         className,
       )}
     >
@@ -51,7 +51,7 @@ export function Tabs<T extends string = string>({
             onClick={() => onChange(item.value)}
             className={cn(
               "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-              active ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900",
+              active ? "bg-surface text-ink shadow-xs" : "text-ink-muted hover:text-ink",
             )}
           >
             <span>{item.label}</span>
@@ -91,7 +91,7 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (loading) {
     return (
-      <div className={cn("space-y-2 rounded-xl border border-slate-200 bg-white p-4", className)}>
+      <div className={cn("space-y-2 rounded-xl border border-line bg-surface p-4", className)}>
         <Skeleton className="h-8 w-full" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />
@@ -104,9 +104,9 @@ export function DataTable<T>({
   }
 
   return (
-    <div className={cn("overflow-x-auto rounded-xl border border-slate-200 bg-white", className)}>
+    <div className={cn("overflow-x-auto rounded-xl border border-line bg-surface", className)}>
       <table className="w-full min-w-[540px] border-collapse text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+        <thead className="border-b border-line bg-surface-subtle text-xs font-semibold text-ink-muted">
           <tr>
             {columns.map((col) => (
               <th key={col.key} className={cn("px-4 py-3", col.className)}>
@@ -115,11 +115,11 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="transition-colors hover:bg-slate-50/60">
+            <tr key={rowKey(row)} className="transition-colors hover:bg-surface-subtle">
               {columns.map((col) => (
-                <td key={col.key} className={cn("px-4 py-3 text-slate-700", col.className)}>
+                <td key={col.key} className={cn("px-4 py-3 text-ink-muted", col.className)}>
                   {col.render(row)}
                 </td>
               ))}
@@ -181,10 +181,7 @@ export interface AppSidebarLayoutProps {
 }
 
 /**
- * 现代商业 SaaS 可折叠侧边栏布局：
- * - PC (`lg+`) 支持一键折叠展开（68px ↔ 256px），自动持久化到 localStorage；
- * - 支持多分组目录（如空间列表、最近记录）与底部配额/用户卡；
- * - H5 (`<lg`) 使用顶部栏 + 抽屉式侧栏，支持 Esc 与遮罩关闭，严格防横向溢出。
+ * Collapsible SaaS Sidebar Layout (fully powered by semantic Design Tokens).
  */
 export function AppSidebarLayout({
   brand,
@@ -207,6 +204,7 @@ export function AppSidebarLayout({
     closeBackdrop: labels?.closeBackdrop ?? "Close sidebar backdrop",
     primaryNav: labels?.primaryNav ?? "Primary navigation",
   };
+
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -250,11 +248,11 @@ export function AppSidebarLayout({
                 closeMobile?.();
               }}
               className={cn(
-                "flex w-full cursor-pointer items-center gap-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900",
+                "flex w-full cursor-pointer items-center gap-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                 isCompact ? "justify-center px-2 py-2.5" : "px-3 py-2",
                 item.active
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                  ? "bg-brand text-brand-foreground shadow-xs"
+                  : "text-ink-muted hover:bg-surface-muted hover:text-ink",
               )}
             >
               <span className="shrink-0">{item.icon}</span>
@@ -273,14 +271,14 @@ export function AppSidebarLayout({
             {sections.map((section) => (
               <div key={section.key} className="space-y-1.5">
                 <div className="flex items-center justify-between px-2">
-                  <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                  <span className="text-[11px] font-semibold tracking-wider text-ink-subtle uppercase">
                     {section.title}
                   </span>
                   {section.action}
                 </div>
                 {section.items.length === 0 ? (
                   section.emptyText ? (
-                    <p className="px-2 py-1 text-xs text-slate-400">{section.emptyText}</p>
+                    <p className="px-2 py-1 text-xs text-ink-subtle">{section.emptyText}</p>
                   ) : null
                 ) : (
                   <div className="space-y-0.5">
@@ -293,18 +291,18 @@ export function AppSidebarLayout({
                           closeMobile?.();
                         }}
                         className={cn(
-                          "flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-slate-900",
+                          "flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand",
                           item.active
-                            ? "bg-slate-100 text-slate-900"
-                            : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900",
+                            ? "bg-surface-muted text-ink"
+                            : "text-ink-muted hover:bg-surface-muted/70 hover:text-ink",
                         )}
                       >
                         {item.icon ? (
-                          <span className="shrink-0 text-slate-400">{item.icon}</span>
+                          <span className="shrink-0 text-ink-subtle">{item.icon}</span>
                         ) : null}
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         {item.meta ? (
-                          <span className="shrink-0 tabular-nums text-slate-400">{item.meta}</span>
+                          <span className="shrink-0 tabular-nums text-ink-subtle">{item.meta}</span>
                         ) : null}
                       </button>
                     ))}
@@ -318,24 +316,24 @@ export function AppSidebarLayout({
         )}
 
         {sidebarFooter && !isCompact ? (
-          <div className="border-t border-slate-100 p-3">{sidebarFooter}</div>
+          <div className="border-t border-line p-3">{sidebarFooter}</div>
         ) : null}
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-clip bg-slate-50 text-slate-900">
-      {/* PC 可折叠侧边栏 */}
+    <div className="flex min-h-screen w-full overflow-x-clip bg-canvas text-ink">
+      {/* PC collapsible sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 ease-out lg:flex",
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 ease-out lg:flex",
           collapsed ? "w-[68px]" : "w-64",
         )}
       >
         <div
           className={cn(
-            "flex h-14 shrink-0 items-center border-b border-slate-100 px-3",
+            "flex h-14 shrink-0 items-center border-b border-line px-3",
             collapsed ? "justify-center" : "justify-between",
           )}
         >
@@ -345,7 +343,7 @@ export function AppSidebarLayout({
               type="button"
               onClick={toggleCollapsed}
               aria-label={uiLabels.collapseSidebar}
-              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
@@ -353,12 +351,12 @@ export function AppSidebarLayout({
         </div>
 
         {collapsed ? (
-          <div className="flex justify-center border-b border-slate-100 py-2">
+          <div className="flex justify-center border-b border-line py-2">
             <button
               type="button"
               onClick={toggleCollapsed}
               aria-label={uiLabels.expandSidebar}
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
             >
               <PanelLeftOpen className="h-4 w-4" />
             </button>
@@ -368,23 +366,23 @@ export function AppSidebarLayout({
         {renderNavContent(collapsed)}
       </aside>
 
-      {/* H5 抽屉式侧边栏 */}
+      {/* Mobile slide-over drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button
             type="button"
             aria-label={uiLabels.closeBackdrop}
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-slate-950/45"
+            className="fixed inset-0 bg-backdrop"
           />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl">
-            <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4">
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-surface shadow-xl">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
               <div className="min-w-0 truncate">{brand}</div>
               <button
                 type="button"
                 aria-label={uiLabels.closeMenu}
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-muted hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -394,15 +392,15 @@ export function AppSidebarLayout({
         </div>
       ) : null}
 
-      {/* 主区域 */}
+      {/* Main content area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur-xs lg:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               aria-label={uiLabels.openMenu}
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -473,17 +471,17 @@ export function UserMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200/80 bg-white px-2.5 py-2 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-surface px-2.5 py-2 text-left transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
           {initial}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <span className="truncate text-xs font-semibold text-slate-900">{name}</span>
+            <span className="truncate text-xs font-semibold text-ink">{name}</span>
             {badge ? (
               <Badge
-                variant={badge === "PRO" ? "success" : "default"}
+                variant={badge.toUpperCase().includes("PRO") ? "success" : "default"}
                 className="px-1.5 py-0 text-[10px]"
               >
                 {badge}
@@ -491,12 +489,12 @@ export function UserMenu({
             ) : null}
           </span>
           {subtitle ? (
-            <span className="block truncate text-[11px] text-slate-500">{subtitle}</span>
+            <span className="block truncate text-[11px] text-ink-subtle">{subtitle}</span>
           ) : null}
         </span>
         <ChevronDown
           className={cn(
-            "h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150",
+            "h-4 w-4 shrink-0 text-ink-subtle transition-transform duration-150",
             open ? "rotate-180" : "",
           )}
         />
@@ -506,7 +504,7 @@ export function UserMenu({
         <div
           role="menu"
           className={cn(
-            "absolute z-40 w-full min-w-[200px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg",
+            "absolute z-40 w-full min-w-[200px] rounded-xl border border-line bg-surface p-1.5 shadow-lg",
             placement === "top" ? "right-0 bottom-full mb-2" : "top-full right-0 mt-2",
           )}
         >
@@ -522,8 +520,8 @@ export function UserMenu({
               className={cn(
                 "flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors",
                 item.danger
-                  ? "text-rose-600 hover:bg-rose-50"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
+                  ? "text-danger-foreground hover:bg-danger-soft"
+                  : "text-ink-muted hover:bg-surface-muted hover:text-ink",
               )}
             >
               {item.icon ? <span className="shrink-0">{item.icon}</span> : null}
@@ -544,9 +542,6 @@ export interface LocaleSwitcherProps<T extends string = string> {
   className?: string;
 }
 
-/**
- * 轻量多语言下拉切换器（支持 2 / 3 / N 语种，Web / Admin 共享，无业务文案耦合）。
- */
 export function LocaleSwitcher<T extends string = string>({
   locale,
   options,
@@ -586,13 +581,13 @@ export function LocaleSwitcher<T extends string = string>({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        <Languages className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+        <Languages className="h-3.5 w-3.5 shrink-0 text-ink-subtle" />
         <span>{currentOption.label}</span>
         <ChevronDown
           className={cn(
-            "h-3 w-3 shrink-0 text-slate-400 transition-transform duration-150",
+            "h-3 w-3 shrink-0 text-ink-subtle transition-transform duration-150",
             open ? "rotate-180" : "",
           )}
         />
@@ -601,7 +596,7 @@ export function LocaleSwitcher<T extends string = string>({
       {open ? (
         <div
           role="menu"
-          className="absolute top-full right-0 z-40 mt-1.5 min-w-[132px] rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+          className="absolute top-full right-0 z-40 mt-1.5 min-w-[132px] rounded-xl border border-line bg-surface p-1 shadow-lg"
         >
           {options.map((opt) => {
             const active = opt.value === locale;
@@ -618,12 +613,12 @@ export function LocaleSwitcher<T extends string = string>({
                 className={cn(
                   "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
                   active
-                    ? "bg-slate-100 text-slate-900"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                    ? "bg-surface-muted text-ink"
+                    : "text-ink-muted hover:bg-surface-muted/70 hover:text-ink",
                 )}
               >
                 <span>{opt.label}</span>
-                {active ? <Check className="h-3.5 w-3.5 shrink-0 text-slate-900" /> : null}
+                {active ? <Check className="h-3.5 w-3.5 shrink-0 text-ink" /> : null}
               </button>
             );
           })}
@@ -641,9 +636,6 @@ export interface AppShellProps {
   children: ReactNode;
 }
 
-/**
- * 兼容旧入口的简化 SaaS 外壳，底层统一委托给 AppSidebarLayout。
- */
 export function AppShell(props: AppShellProps) {
   return <AppSidebarLayout {...props} />;
 }

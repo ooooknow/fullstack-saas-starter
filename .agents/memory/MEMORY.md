@@ -15,6 +15,8 @@
 
 ## 业务 / 技术域
 
+- [颜色主题与语义化 Token 门禁](../../.agents/skills/theme-governance/SKILL.md) — 已启用可选 `theme` 增强；所有 UI 只消费 `tokens.css` 语义化颜色类（`bg-canvas`/`bg-surface`/`text-ink`/`border-line`/`bg-brand`），防 FOUC 的 `getThemeInitScript` 须独立在无 `"use client"` 的 `theme-script.ts` 中避免 Next.js 16 RSC 服务端调用报错
+- [多语言零硬编码门禁](../../.agents/skills/i18n-governance/SKILL.md) — 已启用可选 `i18n` 增强；所有 Web/Admin 可见文案须走 `@starter/i18n`，`packages/ui` 严禁写死单一语言默认值，并由 `post-edit-check.mjs` 静态扫描兜底
 - [测试与回归避坑记忆](testing-memory.md) — 全栈四层测试高危必测点（并发 401 刷新、SSE 分片、IDOR 越权、幂等重放）与浏览器 E2E 避坑规范（严禁存放密钥）
 
 <!-- 按项目实际技术栈继续补充分组。示例主题：认证 · 请求层 · 状态管理 · UI 组件 · 构建 · 平台能力 · 第三方库踩坑 -->

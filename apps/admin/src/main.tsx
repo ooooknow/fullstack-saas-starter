@@ -8,7 +8,15 @@ import {
   SUPPORTED_LOCALES,
   t,
 } from "@starter/i18n";
-import { Badge, Button, Card, LocaleSwitcher } from "@starter/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  LocaleSwitcher,
+  ThemeProvider,
+  ThemeSwitcher,
+  useTheme,
+} from "@starter/ui";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -28,6 +36,7 @@ const MODULES: readonly { key: MessageKey; descKey: MessageKey }[] = [
 
 function AdminApp() {
   const [active, setActive] = useState<MessageKey>("admin.users");
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const [locale, setLocale] = useState<Locale>(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     return isLocale(saved) ? saved : DEFAULT_LOCALE;
@@ -40,10 +49,10 @@ function AdminApp() {
   }, [locale]);
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-60 border-r border-slate-200 bg-white p-4">
+    <div className="flex min-h-screen bg-canvas text-ink">
+      <aside className="w-60 border-r border-line bg-surface p-4">
         <div className="mb-6 flex items-center justify-between gap-2">
-          <span className="truncate font-bold">{t(locale, "admin.title")}</span>
+          <span className="truncate font-bold text-ink">{t(locale, "admin.title")}</span>
           <Badge className="shrink-0">{t(locale, "admin.badge")}</Badge>
         </div>
         <nav className="space-y-1">
@@ -60,7 +69,17 @@ function AdminApp() {
         </nav>
       </aside>
       <main className="flex-1 p-6">
-        <div className="mb-4 flex justify-end">
+        <div className="mb-4 flex justify-end gap-2">
+          <ThemeSwitcher
+            mode={themeMode}
+            onChange={setThemeMode}
+            labels={{
+              light: t(locale, "theme.light"),
+              dark: t(locale, "theme.dark"),
+              system: t(locale, "theme.system"),
+              ariaLabel: t(locale, "theme.switch"),
+            }}
+          />
           <LocaleSwitcher
             locale={locale}
             options={LOCALE_OPTIONS}
@@ -71,8 +90,8 @@ function AdminApp() {
         <div className="grid gap-4 md:grid-cols-3">
           {MODULES.map((m) => (
             <Card key={m.key}>
-              <h2 className="font-semibold">{t(locale, m.key)}</h2>
-              <p className="mt-2 text-sm text-slate-600">{t(locale, m.descKey)}</p>
+              <h2 className="font-semibold text-ink">{t(locale, m.key)}</h2>
+              <p className="mt-2 text-sm text-ink-muted">{t(locale, m.descKey)}</p>
             </Card>
           ))}
         </div>
@@ -85,7 +104,9 @@ const rootEl = document.getElementById("root");
 if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
-      <AdminApp />
+      <ThemeProvider storageKey="starter:admin:theme">
+        <AdminApp />
+      </ThemeProvider>
     </StrictMode>,
   );
 }

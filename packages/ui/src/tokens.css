@@ -1,33 +1,140 @@
-/* Shared Tailwind CSS v4 Design Tokens
- * Clean high-contrast SaaS workspace aesthetic:
- * White surface + deep slate ink + restrained single accent blue.
+/* Shared Tailwind CSS v4 Semantic Design Tokens (Light + Dark)
+ * Single source of truth for canvas, surfaces, ink, borders, brand, accent, and state colors.
+ * Components consume ONLY semantic utility classes (bg-canvas, bg-surface, text-ink, border-line, etc.)
+ * so toggling `.dark` switches the entire application cleanly without duplicated `dark:*` classes.
  */
-@theme {
-  --color-brand: #0f172a;
-  --color-brand-hover: #1e293b;
-  --color-brand-foreground: #f8fafc;
+:root {
+  color-scheme: light;
+  --font-scale: 1;
 
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-accent-soft: #eff6ff;
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --surface-subtle: #f8fafc;
+  --backdrop: rgb(15 23 42 / 0.45);
 
-  --color-canvas: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --ink-subtle: #64748b;
 
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-ink-subtle: #64748b;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
 
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
+  --brand: #0f172a;
+  --brand-hover: #1e293b;
+  --brand-foreground: #f8fafc;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --accent-line: #bfdbfe;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --success-foreground: #047857;
+  --success-line: #a7f3d0;
+
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --warning-foreground: #b45309;
+  --warning-line: #fde68a;
+
+  --danger: #e11d48;
+  --danger-hover: #be123c;
+  --danger-solid-foreground: #ffffff;
+  --danger-soft: #fff1f2;
+  --danger-foreground: #be123c;
+  --danger-line: #fecdd3;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --canvas: #0b0f17;
+  --surface: #111827;
+  --surface-muted: #1e293b;
+  --surface-subtle: #0f172a;
+  --backdrop: rgb(2 6 23 / 0.72);
+
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+  --ink-subtle: #94a3b8;
+
+  --line: #1f2937;
+  --line-strong: #334155;
+
+  --brand: #f8fafc;
+  --brand-hover: #e2e8f0;
+  --brand-foreground: #0f172a;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #172554;
+  --accent-foreground: #93c5fd;
+  --accent-line: #1e3a8a;
+
+  --success: #10b981;
+  --success-soft: #064e3b;
+  --success-foreground: #6ee7b7;
+  --success-line: #065f46;
+
+  --warning: #f59e0b;
+  --warning-soft: #451a03;
+  --warning-foreground: #fcd34d;
+  --warning-line: #78350f;
+
+  --danger: #f43f5e;
+  --danger-hover: #e11d48;
+  --danger-solid-foreground: #ffffff;
+  --danger-soft: #4c0519;
+  --danger-foreground: #fda4af;
+  --danger-line: #881337;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-backdrop: var(--backdrop);
+
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-line: var(--accent-line);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-line: var(--success-line);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-line: var(--warning-line);
+
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-solid-foreground: var(--danger-solid-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-line: var(--danger-line);
 
   --radius-control: 0.5rem;
   --radius-card: 0.875rem;
-}
-
-:root {
-  --font-scale: 1;
 }
 
 @media (max-width: 640px) {
@@ -44,8 +151,8 @@
   }
 
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--canvas);
+    color: var(--ink);
   }
 }
 

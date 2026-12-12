@@ -24,15 +24,15 @@ export function EmptyState({ title, description, icon, action, className }: Empt
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center",
         className,
       )}
     >
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-ink-subtle">
         {icon ?? <Inbox className="h-5 w-5" />}
       </div>
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-      {description ? <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p> : null}
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
+      {description ? <p className="mt-1 max-w-sm text-xs text-ink-subtle">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -57,13 +57,13 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-rose-200 bg-rose-50/50 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-danger-line bg-danger-soft px-6 py-10 text-center",
         className,
       )}
     >
-      <AlertTriangle className="mb-2 h-6 w-6 text-rose-500" />
-      <h3 className="text-sm font-semibold text-rose-900">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-rose-700">{message}</p>
+      <AlertTriangle className="mb-2 h-6 w-6 text-danger" />
+      <h3 className="text-sm font-semibold text-danger-foreground">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-danger-foreground">{message}</p>
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry} className="mt-4">
           {retryLabel}
@@ -113,31 +113,31 @@ export function Modal({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-backdrop backdrop-blur-[1px]"
       />
       <div
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl",
+          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl",
           maxWidthClassName,
         )}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between border-b border-line px-5 py-4">
           <div className="min-w-0 pr-4">
-            <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
-            {description ? <p className="mt-0.5 text-xs text-slate-500">{description}</p> : null}
+            <h2 className="truncate text-base font-semibold text-ink">{title}</h2>
+            {description ? <p className="mt-0.5 text-xs text-ink-subtle">{description}</p> : null}
           </div>
           <button
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-1 text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
         {footer ? (
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3">
+          <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-subtle px-5 py-3">
             {footer}
           </div>
         ) : null}
@@ -191,7 +191,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm text-slate-600">{description}</p>
+      <p className="text-sm text-ink-muted">{description}</p>
     </Modal>
   );
 }
@@ -237,30 +237,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((item) => {
           const icon =
             item.variant === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
             ) : item.variant === "error" ? (
-              <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+              <XCircle className="h-4 w-4 shrink-0 text-danger" />
             ) : (
-              <Info className="h-4 w-4 shrink-0 text-sky-600" />
+              <Info className="h-4 w-4 shrink-0 text-accent" />
             );
 
           return (
             <div
               key={item.id}
-              className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-lg"
+              className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-3 shadow-lg"
             >
-              {icon}
+              <div className="mt-0.5">{icon}</div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-slate-900">{item.title}</p>
+                <p className="text-xs font-semibold text-ink">{item.title}</p>
                 {item.description ? (
-                  <p className="mt-0.5 text-xs text-slate-500">{item.description}</p>
+                  <p className="mt-0.5 text-xs text-ink-subtle">{item.description}</p>
                 ) : null}
               </div>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismiss(item.id)}
-                className="text-slate-400 hover:text-slate-700"
+                className="rounded p-0.5 text-ink-subtle hover:bg-surface-muted hover:text-ink"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

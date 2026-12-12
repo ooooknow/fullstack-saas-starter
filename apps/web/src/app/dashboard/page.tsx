@@ -10,7 +10,9 @@ import {
   LocaleSwitcher,
   MetricStat,
   ProgressBar,
+  ThemeSwitcher,
   UserMenu,
+  useTheme,
   useToast,
 } from "@starter/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,6 +37,7 @@ function DashboardInner() {
   const { user, logout } = useAuth();
   const { pushToast } = useToast();
   const { locale, setLocale, t } = useI18n();
+  const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -58,16 +61,16 @@ function DashboardInner() {
       }}
       brand={
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
             <Sparkles className="h-3.5 w-3.5" />
           </span>
-          <span className="truncate text-sm font-bold tracking-tight text-slate-900">
+          <span className="truncate text-sm font-bold tracking-tight text-ink">
             {t("app.brand")}
           </span>
         </div>
       }
       brandCompact={
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-brand-foreground">
           <Sparkles className="h-4 w-4" />
         </span>
       }
@@ -87,9 +90,9 @@ function DashboardInner() {
         },
       ]}
       headerLeft={
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <LayoutDashboard className="h-4 w-4 text-slate-400" />
-          <span className="font-semibold text-slate-900">{t("dashboard.workspaceOverview")}</span>
+        <div className="flex items-center gap-2 text-xs text-ink-muted">
+          <LayoutDashboard className="h-4 w-4 text-ink-subtle" />
+          <span className="font-semibold text-ink">{t("dashboard.workspaceOverview")}</span>
         </div>
       }
       headerRight={
@@ -97,6 +100,16 @@ function DashboardInner() {
           <Badge variant={user?.planTier === "PRO" ? "success" : "info"}>
             {user?.planTier === "PRO" ? t("plan.PRO") : t("plan.FREE")}
           </Badge>
+          <ThemeSwitcher
+            mode={themeMode}
+            onChange={setThemeMode}
+            labels={{
+              light: t("theme.light"),
+              dark: t("theme.dark"),
+              system: t("theme.system"),
+              ariaLabel: t("theme.switch"),
+            }}
+          />
           <LocaleSwitcher
             locale={locale}
             options={LOCALE_OPTIONS}
@@ -118,17 +131,17 @@ function DashboardInner() {
       }
       sidebarFooter={
         <div className="space-y-3">
-          <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+          <div className="space-y-2 rounded-xl border border-line bg-surface-subtle p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                <Crown className="h-3.5 w-3.5 text-amber-500" />
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <Crown className="h-3.5 w-3.5 text-warning" />
                 {user?.planTier === "PRO"
                   ? t("dashboard.proPlanTitle")
                   : t("dashboard.dailyQuotasTitle")}
               </span>
             </div>
             {user?.planTier === "PRO" ? (
-              <p className="text-[11px] text-slate-500">{t("dashboard.proUnlimitedDesc")}</p>
+              <p className="text-[11px] text-ink-muted">{t("dashboard.proUnlimitedDesc")}</p>
             ) : (
               <div className="space-y-2">
                 {quotas
@@ -174,10 +187,10 @@ function DashboardInner() {
     >
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-ink">
             {t("dashboard.welcome", { name: user?.nickname ?? t("dashboard.defaultMember") })}
           </h1>
-          <p className="text-xs text-slate-500">{t("dashboard.subtitle")}</p>
+          <p className="text-xs text-ink-muted">{t("dashboard.subtitle")}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
@@ -210,8 +223,8 @@ function DashboardInner() {
           />
         ) : (
           <section className="space-y-2.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Activity className="h-4 w-4 text-slate-500" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Activity className="h-4 w-4 text-ink-muted" />
               <span>{t("dashboard.quotaTableTitle")}</span>
             </div>
             <DataTable

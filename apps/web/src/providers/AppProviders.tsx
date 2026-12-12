@@ -1,6 +1,6 @@
 "use client";
 
-import { ToastProvider } from "@starter/ui";
+import { ThemeProvider, ToastProvider } from "@starter/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { AuthProvider } from "./AuthProvider";
@@ -22,11 +22,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider>
-        <ToastProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </ToastProvider>
-      </LocaleProvider>
+      <ThemeProvider storageKey="starter:theme">
+        <LocaleProvider>
+          <ToastProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </ToastProvider>
+        </LocaleProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
