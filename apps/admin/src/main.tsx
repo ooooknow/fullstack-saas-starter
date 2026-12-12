@@ -2,6 +2,7 @@ import { t } from "@starter/i18n";
 import { Badge, Button, Card } from "@starter/ui";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
+import "./index.css";
 
 const MODULES = [
   { key: "admin.users" as const, desc: "管理注册用户、人工升级 Pro 套餐与配额查询" },

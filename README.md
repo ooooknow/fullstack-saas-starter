@@ -27,10 +27,31 @@ fullstack-saas-starter/
 
 ## 快速启动与验证
 
+> 完整本地开发、环境变量配置、四层测试验收与 Docker/CI 生产发布指南：[docs/LOCAL-DEV-AND-DEPLOY.md](./docs/LOCAL-DEV-AND-DEPLOY.md)
+
 ```bash
+# 1. 复制本地配置并拉起隔离数据库 (:5437) 与 Redis (:6382)
 cp .env.example .env
+cp .env.test.example .env.test
+pnpm infra:up
+
+# 2. 安装依赖、静态门禁、全包构建与单测
 pnpm install
-pnpm build       # 构建全部共享包 + API + Next.js Web + Vite Admin
-pnpm lint        # Biome 20ms 全仓规范检查
+pnpm lint        # Biome 毫秒级全仓规范检查
+pnpm build       # 构建全部共享包 + API + Next.js standalone Web + Vite Admin
 pnpm test        # 跑通 API 垂直切片与 api-client 单飞/SSE 单测
+
+# 3. 推表并幂等灌入 FREE / PRO / ADMIN 三个本地测试角色
+pnpm db:push
+pnpm db:seed
+
+# 4. 启动三端 dev 服务（API :4100 /docs, Web :3100, Admin :3101）
+pnpm dev
+```
+
+## 生产容器化发布
+
+```bash
+cp .env.example .env.prod
+docker compose --env-file .env.prod -f infra/docker-compose.prod.yml up -d --build
 ```
