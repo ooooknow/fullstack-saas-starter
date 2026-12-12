@@ -15,7 +15,7 @@
 
 | 层级 | skill | applicable_flavors |
 |------|-------|-------------------|
-| **工程思想（取舍总纲）** | **engineering-philosophy**（可读性认知负荷 / 垂直切片 / 全局资产准入 / Harness 复利） | 全栈通用 |
+| **工程思想（取舍总纲）** | **engineering-philosophy**（可读性认知负荷 / 垂直切片 / 全局资产准入 / Harness 复利） · **reusable-abstraction**（UI 四级组件组合 / 深模块方法封装 / 后端横切与 Port / 业务反哺模板红线） | 全栈通用 |
 | **产品分析与调研** | **product-discovery**（PR/FAQ · JTBD · 机会树 OST · 竞品差评挖掘 · Shape Up 砍范围 · AI 单位毛利，命令 `/dev-product-discovery`） | 全栈通用 |
 | AI 编排 | workflow-orchestration / context-economy / grilling / domain-modeling / codebase-design / architecture-audit / handoff / subagent-patterns / scheduled-audit / **memory** / **migration（大规模迁移/依赖升级专项）** | 双场景 |
 | **接入辅助** | **project-bootstrap**（接入后首次跑：自动分析项目 → 生成 `.agents/project/*` + 填占位符，配合 `scripts/scan-project.mjs`） | 双场景 |
@@ -45,7 +45,7 @@
 ### 按对象补充（任何 flavor）
 
 - 页面/路由：所选 flavor 的路由 skill（<MULTI_PLATFORM_STACK> / vue-router）
-- 组件：component
+- 组件与方法封装复用：reusable-abstraction、codebase-design、component（具体框架语法）
 - hooks / 组合状态：<COMPOSABLES_LAYER>
 - store：<STATE_LIB>
 - 样式：所选 flavor 的 ui-style（<MULTI_PLATFORM_STACK>）或 <UI_LIB>（admin）

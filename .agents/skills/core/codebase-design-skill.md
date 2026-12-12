@@ -1,7 +1,7 @@
 ---
-applicable_flavors: [<FRAMEWORK>, admin-naive]
+applicable_flavors: [all]
 name: codebase-design-skill
-description: "Codebase Design Skill（深模块设计词汇） — 本地化自 Matt Pocock codebase-design。项目统一的设计词汇表，用于模块 / 接口设计。"
+description: "Codebase Design Skill（深模块设计词汇） — 本地化自 Matt Pocock codebase-design。项目统一的设计词汇表，用于模块 / 接口设计，配套 reusable-abstraction-skill.md。"
 ---
 
 # Codebase Design Skill（深模块设计词汇）

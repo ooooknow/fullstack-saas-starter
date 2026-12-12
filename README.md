@@ -28,6 +28,7 @@ fullstack-saas-starter/
 ## 快速启动与验证
 
 > 完整本地开发、环境变量配置、四层测试验收与 Docker/CI 生产发布指南：[docs/LOCAL-DEV-AND-DEPLOY.md](./docs/LOCAL-DEV-AND-DEPLOY.md)
+> 商业化高复用能力演进与反哺清单（B1–B5 / 14 项，通往 `v1.0.0`）：[docs/TEMPLATE-EVOLUTION-BACKLOG.md](./docs/TEMPLATE-EVOLUTION-BACKLOG.md)
 
 ```bash
 # 1. 复制本地配置并拉起隔离数据库 (:5437) 与 Redis (:6382)

@@ -1,0 +1,36 @@
+# Full-Stack SaaS Starter 商业化能力演进与反哺清单（Backlog）
+
+> **定位**：本仓采用 **“以战养模板”** 演进策略——先在第一战役 `../tutoro-ai-v2` 中真刀真枪开发并经受测试/压测验证，再按严格剥离红线（遵循 `.agents/skills/core/reusable-abstraction-skill.md`）将 **100% 领域无关的商业 SaaS 高复用能力** 分 5 批（`B1–B5`，共 14 项）回流沉淀到本母版。
+
+## 当前基线（v0.2.0）已具备
+- Monorepo（pnpm + Turborepo + Biome + `AGENTS.md` + 18 个 `dev-*` 技能 + 8 个 Subagent）
+- 共享包：`@starter/contract`、`@starter/api-client`（单飞 401 锁 + 跨 chunk SSE 解析）、`@starter/ui`（3 基础原语）、`@starter/i18n`
+- 服务端：`Fastify 5` 显式 DI 垂直切片、Drizzle 3 表底座、JWT 工具类、Redis Lua 脚本类、`BillingProvider` 接口、`db:seed` 3 角色种子脚本
+- 前端与发布：Next.js 15 PC+H5 壳、Vite 6 Admin SPA 壳、Playwright 双视口骨架、3 个多阶段生产 `Dockerfile`、`docker-compose.prod.yml`、GitHub Actions CI
+
+---
+
+## 分批反哺升级进度表（目标：达到 v1.0.0 商业开箱即用基线）
+
+| 批次 | ID | 状态 | 模块位置 | 反哺内容（通用复用能力） | 验收标准 |
+| :---: | :---: | :---: | :--- | :--- | :--- |
+| **B1** | `B1.1` | `[ ]` | `apps/api/src/modules/auth/` | 完整双 Token 认证切片（register/login/refresh/logout/me + `auth.guard.ts` + Cookie/Bearer 双模式 + Redis `jti` 吊销） | Vitest 覆盖注册/登录/轮换/吊销/401 |
+| **B1** | `B1.2` | `[ ]` | `apps/api/src/shared/` | `requireQuota(scope)`、`requireRole("ADMIN")` 路由守卫 + 统一游标/偏移分页工具 | 单测覆盖 403/429 与分页边界 |
+| **B1** | `B1.3` | `[ ]` | `apps/api/src/shared/storage/` | `StorageProvider` Port（Local Disk dev + S3/R2 prod + 文件大小与 MIME 校验） | 环境变量切换存储实现零业务改动 |
+| **B1** | `B1.4` | `[ ]` | `apps/api/src/shared/llm-gateway.ts` | Vercel AI SDK 多模型统一网关（超时预算 + 主备降级 + 结构化 Token 日志） | 主模型失败自动降级单测通过 |
+| **B2** | `B2.1` | `[ ]` | `apps/api/src/shared/safe-fetch.ts` | SSRF 安全 URL 抓取器（拦截私网/回环/元数据 IP + 响应体上限） | 私网地址全部拒绝单测通过 |
+| **B2** | `B2.2` | `[ ]` | `apps/api/src/shared/{queue-factory,sse}.ts` | BullMQ 队列/Worker 工厂（退避重试/并发上限/`SIGTERM` 优雅停机）+ SSE 通用响应器（心跳 + 断连清理） | 队列与 SSE 集成测试全绿 |
+| **B2** | `B2.3` | `[ ]` | `packages/ui/src/` | 商业级高复用 UI 套件（`Input`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`） | Web + Admin 共用，严格无布尔爆炸 |
+| **B2** | `B2.4` | `[ ]` | `apps/web/src/` | 通用登录/注册页、受保护布局、`AuthProvider` + TanStack Query + 单飞 401 刷新接线 | 浏览器实测静默续期 0 Console Error |
+| **B3** | `B3.1` | `[ ]` | `apps/web/src/components/ai/` | 通用 `useSseStream` Hook（AbortController 停止）+ Markdown 流式对话面板 | 首字流式渲染且支持一键中止 |
+| **B4** | `B4.1` | `[ ]` | `apps/api/src/modules/billing/` + `apps/web/src/app/pricing/` | Stripe 完整适配器（Checkout + Portal + Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页模板 | 重放同一 Webhook 两次 0 重复记录 |
+| **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 可实跑的 Vite Admin 运营后台（管理员登录、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测三面板 0 报错 |
+| **B5** | `B5.1` | `[ ]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（`storageState` 登录态复用）+ `bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口全绿 |
+| **B5** | `B5.2` | `[ ]` | `infra/` | 生产 Docker 镜像实测构建优化与健康检查回流 | `docker compose prod build` 一次通过 |
+| **B5** | `B5.3` | `[ ]` | 仓库发布 | 更新文档与能力矩阵，打 `v1.0.0` 正式商业母版 Tag | 10 分钟克隆启动任意新副业 SaaS |
+
+---
+
+## 严禁混入本母版的内容
+- 任何特定行业表结构或业务算法（如学习空间、闪卡、FSRS、测验题库、医药/电商专属业务字段）；
+- 任何真实生产密钥、域名或个人数据。
