@@ -18,12 +18,12 @@
 | **工程思想（取舍总纲）** | **engineering-philosophy**（开发方式 / 全局资产准入 / 性能维护 / 持续迭代 / AI 协作纪律） | 全栈通用 |
 | AI 编排 | workflow-orchestration / context-economy / grilling / domain-modeling / codebase-design / architecture-audit / handoff / subagent-patterns / scheduled-audit / **memory** / **migration（大规模迁移/依赖升级专项）** | 双场景 |
 | **接入辅助** | **project-bootstrap**（接入后首次跑：自动分析项目 → 生成 `.agents/project/*` + 填占位符，配合 `scripts/scan-project.mjs`） | 双场景 |
-| 基础规范 | <FRAMEWORK> / api / <STATE_LIB> / component / <COMPOSABLES_LAYER> / review / code-review / testing / quality-gates / release / git-mr / **git-commit（提交生成与任务号校验）/ git-test-reset（提测 test 分支重置）/ git-release-merge（生产合并发布）** / env-debug / mcp-tools / performance / design-analysis / **design-taste（无设计稿 AI 视觉品味基线）** / ui-verification / **ui-redesign（存量 UI 审计/换肤/翻新协议）** / **security（高风险链路写码前基线）** | 双场景 |
+| 基础规范 | <FRAMEWORK> / api / <STATE_LIB> / component / <COMPOSABLES_LAYER> / review / code-review / testing / **browser-qa（浏览器 MCP 交互验收，命令入口 `/dev-qa-verify`）** / quality-gates / release / git-mr / **git-commit（提交生成与任务号校验）/ git-test-reset（提测 test 分支重置）/ git-release-merge（生产合并发布）** / env-debug / mcp-tools / performance / design-analysis / **design-taste（无设计稿 AI 视觉品味基线）** / ui-verification / **ui-redesign（存量 UI 审计/换肤/翻新协议）** / **security（高风险链路写码前基线）** | 双场景 |
 | 交付生命周期 gate | pre-development-review（DoR）/ pre-test-check（提测 DoD）/ pre-release-review（上线 DoD）/ post-development-retrospective（blameless 复盘）；命令入口 dev-pre-* / dev-post-* | 双场景 |
 | <MULTI_PLATFORM_STACK> 专属 | <MULTI_PLATFORM_STACK> / nativebridge / ui-style(<UI_LIB> 版) / **app-review（提审合规）/ privacy-doc（隐私文档）**（命令入口 dev-app-review） | **仅 <MULTI_PLATFORM_STACK>**（在 flavors/<MULTI_PLATFORM_STACK>/skills/） |
 | admin 专属 | <UI_LIB> / vue-router / admin-layout / admin-table / admin-permission | **仅 admin-naive**（在 flavors/admin-naive/skills/） |
 | 增强（可选） | <multi-project-config> / schema / theme-color / monitoring | 双场景，按需（在 enhancements/） |
-| Subagent 定义 | planner（`shared/agents/`）/ ui-ux-designer（`flavors/<MULTI_PLATFORM_STACK>/agents/`，<MULTI_PLATFORM_STACK> 专属） | 复杂任务 WBS / 无设计稿时生成 UI 方案；委派判定见 `subagent-patterns-skill.md` |
+| Subagent 定义 | planner / code-researcher / diff-reviewer / docs-sync-auditor / test-writer / **qa-verifier**（`shared/agents/`） / ui-ux-designer（`flavors/<MULTI_PLATFORM_STACK>/agents/`） | 复杂任务 WBS / 自动化测试编写 / 只读浏览器与接口 QA 验收；委派判定见 `subagent-patterns-skill.md` |
 
 ## 3. 通用任务路由（双场景共用）
 
@@ -37,7 +37,8 @@
 | 开发前评审 / 提测前检查 / 上线前审查 / 迭代复盘 | pre-development-review / pre-test-check / pre-release-review / post-development-retrospective（命令：dev-pre-* / dev-post-*） |
 | Jira 领取任务 / 工时 / 提测流转 | dev-jira-task / dev-jira-submit-test（正文 `.agents/workflows/jira-ops.md`，依赖 <JIRA_TOOLKIT> 工具，未接入 Jira 的项目跳过） |
 | 交付全流程横向导航 | `workflows/frontend-delivery-flow.md`（7 步 ①需求→⑦复盘 一图一表，新人 onboarding 读） |
-| 记忆沉淀 / 踩坑归档 | memory（写入规范，见 `core/memory-skill.md`）；过期清理联动 scheduled-audit |
+| 浏览器页面联调 / QA 验收 | browser-qa、testing（命令：`/dev-qa-verify`，配套 `.agents/project/testing-env.md` 与 `qa-verifier` 子代理） |
+| 记忆沉淀 / 踩坑归档 | memory（写入规范，见 `core/memory-skill.md`）；测试避坑写入 `.agents/memory/testing-memory.md`；过期清理联动 scheduled-audit |
 
 ### 按对象补充（任何 flavor）
 

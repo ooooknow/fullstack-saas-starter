@@ -1,158 +1,54 @@
 ---
-applicable_flavors: [<FRAMEWORK>, admin-naive]
+applicable_flavors: [all]
 name: testing-skill
-description: "Testing Skill — 本 Skill 用于规范 AI 生成测试计划、测试用例和回归清单。项目当前以 pnpm lint 和 pnpm type-check 为基础门禁，自动化测试按风险渐进补齐。"
+description: "全栈自动化测试金字塔规范（L1 单元测试 / L2 无端口接口集成 / L3 确定性 E2E / L4 浏览器 MCP 交互验收），配套三层测试账号与记忆治理规范。"
 ---
 
-# Testing Skill
+# Testing Skill（全栈自动化测试规范）
 
 ## 1. Skill 目标
 
-本 Skill 用于规范 AI 生成测试计划、测试用例和回归清单。项目当前以 `pnpm lint` 和 `pnpm type-check` 为基础门禁，自动化测试按风险渐进补齐。
+规范 AI 在全栈项目中的自动化测试编写、验证边界与回归清单产出，建立 **“快慢分层、确定性回归与交互式验收分离、测试凭证零入库”** 的工程闭环。
 
-## 2. 适用场景
+## 2. 适用场景与边界
 
-- 新功能验收。
-- BugFix 回归。
-- 工具函数测试。
-- composable 测试。
-- 组件测试。
-- H5 E2E。
-- 小程序 / App / 鸿蒙真机验证。
-- PR Review 的 Missing Tests。
+- 新功能开发后的单测、API 集成测试与关键链路 E2E 补齐。
+- BugFix 的最小可复现回归测试。
+- 高风险链路（认证、越权、限流、支付幂等、队列状态机）提测前验证。
+- 不适用：
+  - 代码静态评审与缺陷扫描 → `review-skill.md`
+  - 交互式真浏览器页面巡检（Console / Network / 双视口）→ `browser-qa-skill.md`（命令 `/dev-qa-verify`）
+  - 门禁与 CI 流水线配置 → `quality-gates-skill.md`
 
-### 不适用
+## 3. 全栈四层测试金字塔（绝不混用）
 
-- 代码正确性评审与缺陷扫描 → `review-skill.md`
-- 门禁与 CI 配置（ESLint / Husky / lint-staged）→ `quality-gates-skill.md`
-- 发布检查与回滚验证 → `release-skill.md`
+| 层级 | 运行工具 | 覆盖范围 | 执行频率 | 核心要求 |
+| :--- | :--- | :--- | :--- | :--- |
+| **L1 单元测试** | `<TEST_RUNNER>` | 纯函数、契约 Schema、流式解析器、算法（配额/记忆曲线/状态迁移） | 每次改动 / CI 必跑 | 毫秒级、零网络与外部 I/O |
+| **L2 API 集成测试** | `<TEST_RUNNER>` + 进程内 HTTP 注入 | 路由校验、200/401/403 越权、422 参数校验、429 限流、Token 轮换、Webhook 幂等 | 每次提交 / CI 必跑 | **ROI 最高**，外部付费依赖用 Stub/Fake 隔离 |
+| **L3 确定性 E2E** | `<E2E_RUNNER>` (`e2e/*.spec.ts`) | 仅覆盖 **3–5 条核心主链路**（注册登录 → 核心业务流 → 管理后台） | 提测前 / 发版前 / CI | 确定性可复现，复用本地 `storageState` 登录态 |
+| **L4 交互式浏览器验收** | `<BROWSER_MCP>` | 本地开发完成后真浏览器走查、Console 红错、Network 4xx/5xx、PC & H5 双视口 | 开发自测 & 修 UI Bug | 不进 CI；稳定后由 `test-writer` 固化核心路径为 L3 |
 
-## 3. 测试分层
+## 4. 四象限用例设计红线
 
-```text
-Unit Test:
-工具函数、纯逻辑、格式化、参数构造。
+任何新增或修改的核心模块必须覆盖四个象限，严禁只测 Happy Path：
 
-Composable Test:
-分页、倒计时、上传状态、表单提交状态。
+1. **正常主路径**：标准合法输入返回符合契约的结构与状态码。
+2. **边界值与并发**：空列表、超长文本、大数 ID 字符串、分片截断、并发重复提交。
+3. **异常与拒绝路径**：`401` 未登录/过期 Token、`403/404` 跨租户或跨用户水平越权（IDOR）、`422` 契约非法、`429` 配额超限、上游超时降级。
+4. **状态一致性与幂等**：同一事件/请求重放两次不产生重复脏数据，失败回滚不残留孤立资源。
 
-Component Test:
-Props、Emits、loading、empty、error、用户交互。
+## 5. 测试环境、账号与记忆三层治理（必读）
 
-Page / E2E:
-H5 关键链路、登录、下单、支付回跳、分享。
+执行或编写任何需要环境/账号的测试前，必须严格遵守三层分离：
 
-Platform Validation:
-微信小程序、App Android、App iOS、鸿蒙、支付宝/抖音小程序。
-```
+1. **环境与角色地图（入 Git）**：先读 `.agents/project/testing-env.md`，获取本地端口、API 文档入口、幂等造数命令（如 `db:seed`）与固定本地测试角色（如 `FREE` / `PRO` / `ADMIN`）。
+2. **凭证与登录态（严禁入 Git）**：测试密码与临时登录态仅存于 `.env.test` 与 `e2e/.auth/*.json`（均须加入 `.gitignore`），**绝不允许把真实密码、Token 或 API Key 写入 `.agents/memory/`、代码或提交历史**。
+3. **测试避坑记忆（入 Git）**：非敏感的回归坑位、高危必测接口清单、已知 Flaky 规避方法统一沉淀到 `.agents/memory/testing-memory.md`。
 
-推荐方向：
+## 6. 实跑纪律与禁止事项
 
-- <UI_FRAMEWORK> / Vite 生态优先 <TEST_RUNNER>。
-- 组件测试可使用 <UI_FRAMEWORK> Test Utils。
-- H5 E2E 可使用 <BROWSER_MCP>。
-- 小程序和 App 核心链路需要平台工具或真机验证。
-
-> 具体落地步骤（依赖、配置、目录、门禁替换）见 §4.1，当前为预备路线、未落地。
-
-## 4. 当前项目基线
-
-提交前至少运行：
-
-```bash
-pnpm lint
-pnpm type-check
-```
-
-项目尚未配置统一 <TEST_RUNNER> / <BROWSER_MCP> 脚本时，AI 不应声称已执行自动化测试，只能输出建议或补充脚本方案。
-
-### 4.1 <TEST_RUNNER> 落地预备步骤（待引入，当前未落地）
-
-> 本节为"未来引入 <TEST_RUNNER>"的预备路线，**当前项目未引入测试依赖、未配置 test 脚本、`lint-staged` 仍为占位**。实际引入属高风险变更（新依赖 + 改全员提交门禁），必须走 SDD proposal + 人工复核，不得在普通开发任务中顺手添加。
-
-引入时按以下顺序（仅供参考，非现在执行）：
-
-1. **依赖**（devDependencies）：`vitest`、`@vue/test-utils`、`@vitest/coverage-v8`（如需覆盖率）。<UI_FRAMEWORK> + Vite 生态优先 <TEST_RUNNER>，对齐 `performance-skill.md`「不为小优化引入大依赖」。
-2. **脚本**（package.json）：补 `"test": "vitest"`、`"test:run": "vitest run"`、`"test:coverage": "vitest run --coverage"`。
-3. **配置**：`vitest.config.ts` 置于根目录，`environment` 按用例选 `jsdom`（组件测试）或 `node`（纯函数）；alias 对齐 `vite.config.ts`。
-4. **目录约定**：测试文件与被测文件同目录、同名 `.test.ts`（如 `src/utils/foo.ts` → `src/utils/foo.test.ts`），不新建集中目录，降低映射成本。
-5. **起步范围**：从 `src/utils` 纯函数（格式化、参数构造、金额计算）起步，先跑通 1-2 个用例验证管线，再扩到 `src/hooks` 与组件。
-6. **门禁替换**（最后一步，影响全员）：把 `lint-staged` 占位 `"echo 祝您身体健康"` 替换为 `pnpm type-check && pnpm lint`；测试通过率达标后再考虑加 `vitest run`。替换必须团队周知。
-
-最小用例参考（引入后可删）：
-
-```ts
-// src/utils/foo.test.ts
-import { describe, it, expect } from 'vitest';
-import { foo } from './foo';
-
-describe('foo', () => {
-  it('应返回预期值', () => {
-    expect(foo(input)).toBe(expected);
-  });
-});
-```
-
-## 5. 测试计划模板
-
-```md
-## Unit Tests
-
-## Component Tests
-
-## Page / Flow Tests
-
-## Platform Validation
-
-## Regression Cases
-
-## Commands
-
-## Manual Verification
-
-## Residual Risk
-```
-
-> 完整可复制模板（含真机型号 / 鸿蒙专项 / App 权限 checklist）见 `.agents/templates/test-plan-template.md`。
-
-## 6. 高风险测试要求
-
-以下场景必须有回归清单：
-
-- 登录、认证、权限。
-- 支付、订单、退款、钱包、优惠券。
-- 上传、定位、分享、消息推送。
-- 全局 request、token、storage。
-- 全局 store。
-- 公共组件。
-- `<路由配置源>`、`<应用配置源>`、环境配置。
-
-必须覆盖：
-
-- 成功路径。
-- 接口失败。
-- 空数据。
-- 登录失效。
-- 用户取消。
-- 重复点击 / 重复请求。
-- 平台差异。
-
-## 7. Review Checklist
-
-```text
-[ ] 是否说明已执行命令
-[ ] 是否区分自动化测试和人工验证
-[ ] 是否覆盖 loading / empty / error
-[ ] 是否覆盖多端验证
-[ ] 是否覆盖高风险失败路径
-[ ] 是否有回归清单
-[ ] 是否夸大测试结果
-```
-
-## 8. 禁止事项
-
-- 禁止声称运行了未实际运行的测试。
-- 禁止用“建议测试”替代高风险回归。
-- 禁止忽略小程序和 App 真机差异。
-- 禁止只测 happy path。
-
+- 编写自动化测试代码可委派 `test-writer` 子代理；执行端到端浏览器与接口联调验收可委派 `qa-verifier` 子代理。
+- **严禁虚报测试结果**：未实际运行命令时，只能标明“待运行”，禁止声称已通过。
+- **严禁篡改业务源码迁就测试**：若测试暴露业务缺陷，记录根因并修复业务逻辑，禁止删弱断言蒙混过关。
+- 高风险链路清单（认证/权限/支付/配额/全局请求层/核心状态机）变更时，提交前必须产出回归清单并与 `dev-pre-test-check` 联动。
