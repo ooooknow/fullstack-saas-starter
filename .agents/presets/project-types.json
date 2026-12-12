@@ -7,18 +7,48 @@
     "planned": "依赖尚未实现的 flavor（如 admin-antd-pro），仅给出路线指引"
   },
   "projectTypes": [
-    { "id": "frontend", "label": "前端应用" },
-    { "id": "backend", "label": "后端服务" },
-    { "id": "fullstack", "label": "全栈应用" },
-    { "id": "data-intensive", "label": "数据密集型应用" }
+    {
+      "id": "frontend",
+      "label": "前端应用"
+    },
+    {
+      "id": "backend",
+      "label": "后端服务"
+    },
+    {
+      "id": "fullstack",
+      "label": "全栈应用"
+    },
+    {
+      "id": "data-intensive",
+      "label": "数据密集型应用"
+    }
   ],
   "clientForms": [
-    { "id": "multi-platform", "label": "多端移动（H5 / 小程序 / App / 鸿蒙）" },
-    { "id": "miniapp", "label": "小程序" },
-    { "id": "admin-pc", "label": "PC 中后台" },
-    { "id": "web", "label": "标准 Web" },
-    { "id": "ssr", "label": "SSR / RSC" },
-    { "id": "desktop", "label": "桌面端" }
+    {
+      "id": "multi-platform",
+      "label": "多端移动（H5 / 小程序 / App / 鸿蒙）"
+    },
+    {
+      "id": "miniapp",
+      "label": "小程序"
+    },
+    {
+      "id": "admin-pc",
+      "label": "PC 中后台"
+    },
+    {
+      "id": "web",
+      "label": "标准 Web"
+    },
+    {
+      "id": "ssr",
+      "label": "SSR / RSC"
+    },
+    {
+      "id": "desktop",
+      "label": "桌面端"
+    }
   ],
   "presets": [
     {
@@ -26,7 +56,9 @@
       "label": "前端应用 · 标准 Web",
       "projectType": "frontend",
       "clientForm": "web",
-      "stackFlavors": ["react-nextjs"],
+      "stackFlavors": [
+        "react-nextjs"
+      ],
       "autoAttached": [],
       "maturity": "verified",
       "recommended": false,
@@ -37,7 +69,9 @@
       "label": "前端应用 · SSR / RSC",
       "projectType": "frontend",
       "clientForm": "ssr",
-      "stackFlavors": ["react-nextjs"],
+      "stackFlavors": [
+        "react-nextjs"
+      ],
       "autoAttached": [],
       "maturity": "verified",
       "recommended": false,
@@ -48,40 +82,56 @@
       "label": "前端应用 · 多端移动",
       "projectType": "frontend",
       "clientForm": "multi-platform",
-      "stackFlavors": ["uni-app"],
-      "autoAttached": ["vue-base"],
+      "stackFlavors": [
+        "uni-app"
+      ],
+      "autoAttached": [
+        "vue-base"
+      ],
       "maturity": "reference",
       "recommended": false,
-      "note": "uni-app 覆盖 H5 / 微信 / 支付宝 / 抖音 / App / 鸿蒙；自动挂载 vue-base。"
+      "note": "对应 flavor 已归档（git tag archive/v1-legacy），首版不随模板安装；需要时从该标签检出接入。",
+      "installable": false,
+      "archived": true
     },
     {
       "id": "frontend-miniapp",
       "label": "前端应用 · 小程序",
       "projectType": "frontend",
       "clientForm": "miniapp",
-      "stackFlavors": ["uni-app"],
-      "autoAttached": ["vue-base"],
+      "stackFlavors": [
+        "uni-app"
+      ],
+      "autoAttached": [
+        "vue-base"
+      ],
       "maturity": "reference",
       "recommended": false,
-      "note": "uni-app 小程序端；自动挂载 vue-base。"
+      "note": "对应 flavor 已归档（git tag archive/v1-legacy），首版不随模板安装；需要时从该标签检出接入。",
+      "installable": false,
+      "archived": true
     },
     {
       "id": "frontend-admin-vue",
-      "label": "前端应用 · PC 中后台（Vue）",
+      "label": "前端应用 · PC 中后台（Vue 3 + Naive UI）",
       "projectType": "frontend",
       "clientForm": "admin-pc",
-      "stackFlavors": ["admin-naive"],
-      "autoAttached": ["vue-base"],
-      "maturity": "reference",
+      "stackFlavors": [
+        "vue-admin"
+      ],
+      "autoAttached": [],
+      "maturity": "verified",
       "recommended": false,
-      "note": "Vue 3 + Naive UI 中后台；自动挂载 vue-base。"
+      "note": "Vue 3.5 + TypeScript + Naive UI + Pinia + Shadow DOM 挂件轻量规范。"
     },
     {
       "id": "frontend-admin-react",
       "label": "前端应用 · PC 中后台（React）",
       "projectType": "frontend",
       "clientForm": "admin-pc",
-      "stackFlavors": ["react-nextjs"],
+      "stackFlavors": [
+        "react-nextjs"
+      ],
       "autoAttached": [],
       "maturity": "planned",
       "installable": false,
@@ -93,7 +143,10 @@
       "label": "后端服务 · Node.js",
       "projectType": "backend",
       "clientForm": "web",
-      "stackFlavors": ["backend-node", "database"],
+      "stackFlavors": [
+        "backend-node",
+        "database"
+      ],
       "autoAttached": [],
       "maturity": "verified",
       "recommended": true,
@@ -104,7 +157,10 @@
       "label": "后端服务 · Python / AI",
       "projectType": "backend",
       "clientForm": "web",
-      "stackFlavors": ["backend-python", "database"],
+      "stackFlavors": [
+        "backend-python",
+        "database"
+      ],
       "autoAttached": [],
       "maturity": "reference",
       "recommended": false,
@@ -115,7 +171,10 @@
       "label": "后端服务 · Java",
       "projectType": "backend",
       "clientForm": "web",
-      "stackFlavors": ["backend-java", "database"],
+      "stackFlavors": [
+        "backend-java",
+        "database"
+      ],
       "autoAttached": [],
       "maturity": "reference",
       "recommended": false,
@@ -126,7 +185,12 @@
       "label": "全栈应用 · React + Node.js",
       "projectType": "fullstack",
       "clientForm": "web",
-      "stackFlavors": ["react-nextjs", "backend-node", "database", "fullstack"],
+      "stackFlavors": [
+        "react-nextjs",
+        "backend-node",
+        "database",
+        "fullstack"
+      ],
       "autoAttached": [],
       "maturity": "verified",
       "recommended": true,
@@ -134,32 +198,49 @@
     },
     {
       "id": "fullstack-vue-python",
-      "label": "全栈应用 · Vue 中后台 + Python",
+      "label": "全栈应用 · Vue 3 中后台 + Python AI",
       "projectType": "fullstack",
       "clientForm": "admin-pc",
-      "stackFlavors": ["admin-naive", "backend-python", "database", "fullstack"],
-      "autoAttached": ["vue-base"],
-      "maturity": "reference",
+      "stackFlavors": [
+        "vue-admin",
+        "backend-python",
+        "database",
+        "fullstack"
+      ],
+      "autoAttached": [],
+      "maturity": "verified",
       "recommended": false,
-      "note": "Vue3 后台 + FastAPI AI 引擎；自动挂载 vue-base。"
+      "note": "Vue 3/Naive UI + Python FastAPI/LangGraph/MCP + PostgreSQL/pgvector/Redis 全栈组合。"
     },
     {
       "id": "fullstack-multi-platform",
       "label": "全栈应用 · 多端 + Node.js",
       "projectType": "fullstack",
       "clientForm": "multi-platform",
-      "stackFlavors": ["uni-app", "backend-node", "database", "fullstack"],
-      "autoAttached": ["vue-base"],
+      "stackFlavors": [
+        "uni-app",
+        "backend-node",
+        "database",
+        "fullstack"
+      ],
+      "autoAttached": [
+        "vue-base"
+      ],
       "maturity": "reference",
       "recommended": false,
-      "note": "uni-app 多端 + Node 服务端；自动挂载 vue-base。"
+      "note": "对应 flavor 已归档（git tag archive/v1-legacy），首版不随模板安装；需要时从该标签检出接入。",
+      "installable": false,
+      "archived": true
     },
     {
       "id": "data-intensive",
       "label": "数据密集型应用 · Node + 数据库",
       "projectType": "data-intensive",
       "clientForm": "web",
-      "stackFlavors": ["backend-node", "database"],
+      "stackFlavors": [
+        "backend-node",
+        "database"
+      ],
       "autoAttached": [],
       "maturity": "reference",
       "recommended": false,

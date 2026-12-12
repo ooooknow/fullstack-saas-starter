@@ -8,10 +8,12 @@
  *   - MANIFEST 记录锚 ref / commit / commitDate + 逐文件 sha256
  *   - --check 按 MANIFEST 锚重新生成并与工作区逐字节比对，漂移 exit 1
  *   - 解析 / git 失败 exit 2，禁止静默跳过；--soft 在无后端仓时降级为 sha256 完整性校验
+ *   - --check 且未启用（无配置 / 无 MANIFEST）时软跳过 exit 0；--strict 强制视为失败
  *
  * 用法：
  *   node scripts/contract-sync.mjs                       # 同步（默认）
- *   node scripts/contract-sync.mjs --check               # 重放比对
+ *   node scripts/contract-sync.mjs --check               # 重放比对（未启用则跳过）
+ *   node scripts/contract-sync.mjs --check --strict      # 未启用也算失败
  *   node scripts/contract-sync.mjs --check --soft        # 无后端仓时降级校验
  *   node scripts/contract-sync.mjs --ref <tag|sha>       # 显式钉版本
  *   node scripts/contract-sync.mjs --backend <path>      # 覆盖后端仓路径
@@ -35,6 +37,7 @@ const val = n => { const i = args.indexOf(`--${n}`); return i !== -1 ? args[i + 
 const CONFIG = val('config') || 'scripts/contract-sync.manifest.json';
 const CHECK = flag('check');
 const SOFT = flag('soft');
+const STRICT = flag('strict');
 const JSON_OUT = flag('json');
 const REF_ARG = val('ref');
 const BACKEND_ARG = val('backend');
@@ -61,7 +64,10 @@ function sha256(buf) {
 
 function readCfg() {
   const p = resolve(ROOT, CONFIG);
-  if (!existsSync(p)) fail(`配置不存在: ${CONFIG}`, 2);
+  if (!existsSync(p)) {
+    if (CHECK && !STRICT) return null; // 未启用契约同步：--check 软跳过
+    fail(`配置不存在: ${CONFIG}`, 2);
+  }
   try { return JSON.parse(readFileSync(p, 'utf-8')); }
   catch (e) { fail(`配置解析失败: ${e.message}`, 2); }
 }
@@ -99,6 +105,10 @@ function fileRows(cfg, backend, ref) {
 }
 
 const cfg = readCfg();
+if (!cfg) {
+  console.log(`[contract-sync] 未启用契约同步（配置 ${CONFIG} 不存在），跳过；--strict 可强制失败。`);
+  process.exit(0);
+}
 const backend = resolve(ROOT, BACKEND_ARG || process.env.BACKEND_REPO || cfg.backendRepo || '');
 const backendOk = existsSync(join(backend, '.git')) || existsSync(backend);
 const manifestPath = resolve(ROOT, cfg.manifestOut || 'contracts/MANIFEST.json');
@@ -134,7 +144,13 @@ if (!CHECK) {
 }
 
 // ---- 重放比对模式 ----
-if (!existsSync(manifestPath)) fail(`MANIFEST 不存在: ${cfg.manifestOut || 'contracts/MANIFEST.json'}；先跑同步`, 2);
+if (!existsSync(manifestPath)) {
+  if (!STRICT) {
+    console.log(`[contract-sync] 未启用契约同步（MANIFEST ${cfg.manifestOut || 'contracts/MANIFEST.json'} 不存在），跳过；--strict 可强制失败。`);
+    process.exit(0);
+  }
+  fail(`MANIFEST 不存在: ${cfg.manifestOut || 'contracts/MANIFEST.json'}；先跑同步`, 2);
+}
 let manifest;
 try { manifest = JSON.parse(readFileSync(manifestPath, 'utf-8')); }
 catch (e) { fail(`MANIFEST 解析失败: ${e.message}`, 2); }

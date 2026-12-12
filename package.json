@@ -34,7 +34,9 @@
     "check:contract": "node scripts/contract-check.mjs --config scripts/contract-check.manifest.json",
     "sync:contract": "node scripts/contract-sync.mjs",
     "check:contract:sync": "node scripts/contract-sync.mjs --check",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "check": "npm run check:adapters && npm run check:rules",
+    "ai:doctor": "node scripts/ai-hooks/doctor.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

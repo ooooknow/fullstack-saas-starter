@@ -1,0 +1,29 @@
+# Full-Stack SaaS Starter — 工程约定与验证命令（Conventions）
+
+> 最后校准：2026-12-12
+
+## 1. 常用开发、校验与数据库命令
+
+| 场景 | 命令 | 说明 |
+| :--- | :--- | :--- |
+| 启动基础设施 | `pnpm infra:up` | 启动隔离 PostgreSQL (`5437`) + Redis (`6382`) |
+| 全栈开发 | `pnpm dev` / `pnpm dev:api` / `pnpm dev:web` / `pnpm dev:admin` | Turborepo 并行或单应用启动 |
+| 代码检查与格式化 | `pnpm lint` / `pnpm format` | 根目录 `biome.json`（`noExplicitAny: "error"`） |
+| 类型检查 | `pnpm typecheck` | 全仓 Turborepo TypeScript 检查 |
+| 单测与接口测试 | `pnpm test` | Vitest 单元测试与进程内接口测试 |
+| E2E 冒烟测试 | `pnpm test:e2e` | Playwright 确定性 E2E |
+| 数据库迁移与种子 | `pnpm db:generate` / `pnpm db:push` / `pnpm db:seed` | Drizzle ORM（生产禁止直推 `db:push`，必须 `db:generate` 评审） |
+| AI 底座自检 | `pnpm ai:setup-adapters` / `pnpm check` | 派生工具入口 + 校验 Adapter 一致性与规则防漂移 |
+
+## 2. 生成物禁手改清单
+
+- `apps/web/.next/*`、`apps/*/dist/*`、`packages/*/dist/*`、`playwright-report/*`
+- `pnpm-lock.yaml`（仅通过 `pnpm install` 更新）
+- 任何由 `drizzle-kit generate` 生成的迁移快照元数据
+
+## 3. 核心编码约定
+
+- 统一使用 Biome 2（根目录 `biome.json`）替代 ESLint + Prettier，严禁引入 `as any` / `any`。
+- 前后端共享 DTO 与校验一律先改 `packages/contract/`，再在 `apps/api/` 实现，最后在 `packages/api-client/` 与 `apps/web/` / `apps/admin/` 消费。
+- `apps/admin/` 为纯 Vite React SPA，严禁使用 Next.js 专属 API 或 `'use client'` 指令。
+- 所有外发 LLM 调用统一走服务端网关封装，带 `AbortSignal` 取消传播与脱敏结构化日志。

@@ -45,4 +45,4 @@ pnpm db:seed
 
 - **L1/L2 单测与接口集成**：`pnpm test`
 - **L3 Playwright 确定性 E2E**：`pnpm test:e2e`（登录态缓存目录 `e2e/.auth/`，已 `.gitignore`）
-- **L4 Playwright MCP 交互式页面验收**：运行 `/dev-qa-verify` 或委派 `qa-verifier`（自动查 Console + Network + PC `1440x900` & H5 `390x844` 双视口）
+- **L4 Playwright MCP 交互式页面验收**：运行 `/dev-test`（`verify` 模式）或委派 `qa-verifier`（自动查 Console + Network + PC `1440x900` & H5 `390x844` 双视口）

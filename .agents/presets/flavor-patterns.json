@@ -3,6 +3,16 @@
   "description": "各 flavor 的识别签名与规则模式。scan-project.mjs 用它识别技术栈，post-edit-check.mjs 用它加载判定规则。新增 flavor 只需在此登记，无需改脚本。",
   "_note": "所有模式均为数据而非代码；未安装对应 flavor 时相关规则不启用。browserGlobals / forbiddenDirectApis 为正则源，由脚本按 flavor 合并。",
   "flavors": {
+    "vue-admin": {
+      "detect": {
+        "deps": ["vue", "naive-ui"],
+        "files": ["src/router/index.ts", "src/router/index.js"]
+      },
+      "componentExt": ".vue",
+      "componentScriptStyle": "<script setup lang=\"ts\">",
+      "stateLibs": ["pinia"],
+      "uiLibPrefix": "N"
+    },
     "vue-base": {
       "detect": {
         "deps": ["vue"],
@@ -58,11 +68,11 @@
     },
     "database": {
       "detect": {
-        "deps": ["prisma", "@prisma/client", "pgvector"],
-        "files": []
+        "deps": ["prisma", "@prisma/client", "drizzle-orm", "pg", "psycopg", "pgvector"],
+        "files": ["drizzle.config.ts"]
       },
       "ormExts": [".prisma"],
-      "migrationDirs": ["migrations/"]
+      "migrationDirs": ["migrations/", "drizzle/"]
     },
     "fullstack": {
       "detect": {

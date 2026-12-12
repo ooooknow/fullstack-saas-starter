@@ -193,7 +193,7 @@ for (const c of report.caveats) L.push(`- ${c}`);
 L.push('');
 L.push('## 4. 规则回流建议');
 L.push('');
-L.push('把高频门禁规则反馈到 `.agents/skills` / `.agents/workflows`，再用 `npm run check:adapters` 同步 adapter；值得长期保留的踩坑写入 `.agents/memory/`（根因 / 修法 / 关联）。');
+L.push('把高频门禁规则反馈到 `.agents/skills`，再用 `npm run check:adapters` 校验 adapter 一致性；值得长期保留的踩坑写入 `.agents/memory/`（根因 / 修法 / 关联）。');
 L.push('');
 
 console.log(L.join('\n'));
