@@ -68,6 +68,43 @@ function escapeRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const I18N_UI_EXT_RE = /\.(tsx|jsx|vue|nvue)$/;
+const I18N_JSX_TEXT_RE = />[^<>{}\n]*[\u4e00-\u9fff]+[^<>{}\n]*</;
+const I18N_ATTR_RE = /\b(?:label|title|placeholder|aria-label|alt|description|emptyTitle|emptyDescription|confirmLabel|cancelLabel|hint)\s*=\s*(?:"[^"\n]*[\u4e00-\u9fff]+[^"\n]*"|'[^'\n]*[\u4e00-\u9fff]+[^'\n]*')/;
+
+function findHardcodedI18nHits(content) {
+  const hits = [];
+  let inBlockComment = false;
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (/i18n-ignore/.test(raw)) continue;
+    let line = raw;
+    if (inBlockComment) {
+      const end = line.indexOf('*/');
+      if (end === -1) continue;
+      line = line.slice(end + 2);
+      inBlockComment = false;
+    }
+    line = line.replace(/\/\*[\s\S]*?\*\//g, '');
+    const blockStart = line.indexOf('/*');
+    if (blockStart !== -1) {
+      line = line.slice(0, blockStart);
+      inBlockComment = true;
+    }
+    // Strip single-line JS comments while preserving http:// URLs
+    line = line.replace(/(^|[^:])\/\/.*$/, '$1');
+    if (!/[\u4e00-\u9fff]/.test(line)) continue;
+    const textMatch = line.match(I18N_JSX_TEXT_RE);
+    const attrMatch = line.match(I18N_ATTR_RE);
+    if (textMatch || attrMatch) {
+      const snippet = (textMatch?.[0] || attrMatch?.[0] || '').trim().slice(0, 48);
+      hits.push({ line: i + 1, snippet });
+    }
+  }
+  return hits;
+}
+
 function main() {
   const files = getChangedFiles();
   if (files.length === 0) process.exit(0);
@@ -215,6 +252,27 @@ function main() {
         file: n,
         msg: `[High Risk] ${n}：命中迁移 / SQL / ORM 链路，交付时标明 High Risk 并附验证与回滚重点`,
       });
+    }
+
+    if (
+      patterns.i18n?.enabled &&
+      I18N_UI_EXT_RE.test(n) &&
+      !patterns.i18n.ignorePaths.some(p => `/${n}`.includes(p))
+    ) {
+      const i18nHits = findHardcodedI18nHits(content);
+      if (i18nHits.length > 0) {
+        const sample = i18nHits.slice(0, 3).map(h => `L${h.line}(${h.snippet})`).join(', ');
+        const extra = i18nHits.length > 3 ? ` 等共 ${i18nHits.length} 处` : '';
+        const entry = {
+          level: patterns.i18n.strict ? 'block' : 'warning',
+          rule: 'i18n-hardcoded-copy',
+          file: n,
+          detail: `L${i18nHits[0].line}`,
+          msg: `[i18n] ${n}：检测到硬编码可见文案 ${sample}${extra}，请迁移至 i18n 词典（极少数专有名词可加 // i18n-ignore）`,
+        };
+        if (patterns.i18n.strict) blocks.push(entry);
+        else warnings.push(entry);
+      }
     }
   }
 

@@ -39,14 +39,29 @@ export function loadStackPatterns(root) {
   const catalog = loadFlavorCatalog(root);
   const flavors = new Set(profile.flavors ?? []);
 
+  const enhancements = new Set(profile.enhancements ?? []);
+  const i18nRaw = profile.i18n && typeof profile.i18n === 'object' ? profile.i18n : null;
+  const i18nEnabled = i18nRaw?.enabled !== undefined
+    ? Boolean(i18nRaw.enabled)
+    : enhancements.has('i18n');
+
   const out = {
     flavors,
+    enhancements,
     projectType: profile.projectType ?? null,
     clientForm: profile.clientForm ?? null,
     preset: profile.preset ?? null,
     componentExt: null,
     componentScriptStyle: null,
     nativeBridgeDir: null,
+    i18n: {
+      enabled: i18nEnabled,
+      strict: Boolean(i18nRaw?.strict),
+      ignorePaths: [
+        '/i18n/', '/locales/', '/messages/', '.test.', '.spec.', '.stories.',
+        ...(Array.isArray(i18nRaw?.ignorePaths) ? i18nRaw.ignorePaths : []),
+      ],
+    },
   };
   for (const k of ARRAY_KEYS) out[k] = [];
 

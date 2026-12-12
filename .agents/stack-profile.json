@@ -17,7 +17,13 @@
     "database",
     "fullstack"
   ],
-  "enhancements": [],
+  "enhancements": [
+    "i18n"
+  ],
   "plugins": [],
+  "i18n": {
+    "enabled": true,
+    "strict": false
+  },
   "updatedAt": "2026-12-12"
 }
