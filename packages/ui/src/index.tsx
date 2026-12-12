@@ -10,12 +10,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "ghost";
 }
 
-export function Button({
-  variant = "primary",
-  type = "button",
-  className,
-  ...props
-}: ButtonProps) {
+export function Button({ variant = "primary", type = "button", className, ...props }: ButtonProps) {
   const styles = {
     primary: "bg-slate-900 text-white hover:bg-slate-800",
     secondary: "border border-slate-200 bg-white text-slate-900 hover:bg-slate-50",

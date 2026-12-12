@@ -6,7 +6,6 @@ export default defineConfig({
   dialect: "postgresql",
   dbCredentials: {
     url:
-      process.env.DATABASE_URL ??
-      "postgresql://starter:starter_dev_only@127.0.0.1:5437/starter_db",
+      process.env.DATABASE_URL ?? "postgresql://starter:starter_dev_only@127.0.0.1:5437/starter_db",
   },
 });

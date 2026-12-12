@@ -3,12 +3,7 @@ packages:
   - "packages/*"
 
 allowBuilds:
-  '@biomejs/biome': set this to true or false
-  esbuild: set this to true or false
-  msgpackr-extract: set this to true or false
-
-onlyBuiltDependencies:
-  - "@biomejs/biome"
-  - "esbuild"
-  - "msgpackr-extract"
-  - "sharp"
+  '@biomejs/biome': true
+  esbuild: true
+  msgpackr-extract: true
+  sharp: true

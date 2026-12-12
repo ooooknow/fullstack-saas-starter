@@ -14,8 +14,10 @@
       ".agents",
       ".claude",
       ".codebuddy",
+      ".codex",
       ".cursor",
       ".trae",
+      ".windsurf",
       "scripts"
     ]
   },

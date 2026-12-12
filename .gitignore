@@ -8,5 +8,5 @@ dist/
 coverage/
 *.log
 .DS_Store
-.claude/
 .agents/metrics/ai-events.log
+next-env.d.ts
