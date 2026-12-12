@@ -1,16 +1,18 @@
 "use client";
 
 import { LoginInputSchema } from "@starter/contract";
-import { Button, Card, FormField, Input, useToast } from "@starter/ui";
+import { Button, Card, FormField, Input, LocaleSwitcher, useToast } from "@starter/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { getErrorMessage } from "../../lib/api";
 import { useAuth } from "../../providers/AuthProvider";
+import { LOCALE_OPTIONS, useI18n } from "../../providers/LocaleProvider";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const { pushToast } = useToast();
+  const { locale, setLocale, t } = useI18n();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -28,8 +30,8 @@ export default function LoginPage() {
     if (!parsed.success) {
       const nextErrors: { email?: string; password?: string } = {};
       for (const issue of parsed.error.issues) {
-        if (issue.path[0] === "email") nextErrors.email = "Please enter a valid email";
-        if (issue.path[0] === "password") nextErrors.password = "Password must be at least 8 chars";
+        if (issue.path[0] === "email") nextErrors.email = t("auth.invalidEmail");
+        if (issue.path[0] === "password") nextErrors.password = t("auth.invalidPasswordMin");
       }
       setFieldErrors(nextErrors);
       return;
@@ -38,10 +40,10 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(parsed.data);
-      pushToast({ title: "Signed in", variant: "success" });
+      pushToast({ title: t("auth.loginSuccess"), variant: "success" });
       router.replace("/dashboard");
     } catch (error) {
-      setSubmitError(getErrorMessage(error, "Invalid email or password"));
+      setSubmitError(getErrorMessage(error, t("auth.loginFailed")));
     } finally {
       setSubmitting(false);
     }
@@ -51,17 +53,28 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <Card className="w-full max-w-md space-y-6 p-6">
         <div className="space-y-1">
-          <Link href="/" className="text-xs font-medium text-slate-500 hover:text-slate-900">
-            ← Back home
-          </Link>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Sign in</h1>
-          <p className="text-xs text-slate-500">
-            Dual-token session with HttpOnly Cookie & single-flight 401 refresh
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/" className="text-xs font-medium text-slate-500 hover:text-slate-900">
+              {t("common.backHome")}
+            </Link>
+            <LocaleSwitcher
+              locale={locale}
+              options={LOCALE_OPTIONS}
+              onChange={setLocale}
+              ariaLabel={t("common.switchLanguage")}
+            />
+          </div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">{t("auth.login")}</h1>
+          <p className="text-xs text-slate-500">{t("auth.loginSubtitle")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <FormField label="Email" htmlFor="login-email" required error={fieldErrors.email}>
+          <FormField
+            label={t("auth.emailLabel")}
+            htmlFor="login-email"
+            required
+            error={fieldErrors.email}
+          >
             <Input
               id="login-email"
               type="email"
@@ -74,7 +87,7 @@ export default function LoginPage() {
           </FormField>
 
           <FormField
-            label="Password"
+            label={t("auth.passwordLabel")}
             htmlFor="login-password"
             required
             error={fieldErrors.password}
@@ -83,7 +96,7 @@ export default function LoginPage() {
               id="login-password"
               type="password"
               autoComplete="current-password"
-              placeholder="At least 8 characters"
+              placeholder={t("auth.passwordPlaceholder")}
               value={password}
               hasError={Boolean(fieldErrors.password)}
               onChange={(e) => setPassword(e.target.value)}
@@ -100,14 +113,14 @@ export default function LoginPage() {
           ) : null}
 
           <Button type="submit" loading={submitting} className="w-full">
-            Sign in
+            {t("auth.login")}
           </Button>
         </form>
 
         <div className="border-t border-slate-100 pt-4 text-xs text-slate-500">
-          No account yet?{" "}
+          {t("auth.noAccount")}{" "}
           <Link href="/register" className="font-medium text-slate-900 underline">
-            Create an account
+            {t("auth.goRegister")}
           </Link>
         </div>
       </Card>

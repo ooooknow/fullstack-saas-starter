@@ -47,10 +47,10 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = "加载失败",
+  title = "Failed to load",
   message,
   onRetry,
-  retryLabel = "重试",
+  retryLabel = "Retry",
   className,
 }: ErrorStateProps) {
   return (
@@ -164,8 +164,8 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "确认",
-  cancelLabel = "取消",
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   destructive = false,
   loading = false,
 }: ConfirmDialogProps) {

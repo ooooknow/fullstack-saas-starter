@@ -1,22 +1,39 @@
-import { t } from "@starter/i18n";
-import { Badge, Button, Card } from "@starter/ui";
-import { StrictMode, useState } from "react";
+import { DEFAULT_LOCALE, isLocale, type Locale, type MessageKey, t } from "@starter/i18n";
+import { Badge, Button, Card, LocaleSwitcher } from "@starter/ui";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 
-const MODULES = [
-  { key: "admin.users" as const, desc: "管理注册用户、人工升级 Pro 套餐与配额查询" },
-  { key: "admin.billing" as const, desc: "审查 Stripe / 微信支付 Webhook 幂等日志" },
-  { key: "admin.queues" as const, desc: "监控 BullMQ 异步解析队列与失败任务重试" },
+const STORAGE_KEY = "starter:admin:locale";
+
+const LOCALE_OPTIONS = [
+  { value: "zh" as const, label: "中文" },
+  { value: "en" as const, label: "EN" },
+];
+
+const MODULES: readonly { key: MessageKey; descKey: MessageKey }[] = [
+  { key: "admin.users", descKey: "admin.usersDesc" },
+  { key: "admin.billing", descKey: "admin.billingDesc" },
+  { key: "admin.queues", descKey: "admin.queuesDesc" },
 ];
 
 function AdminApp() {
-  const [active, setActive] = useState<string>("admin.users");
+  const [active, setActive] = useState<MessageKey>("admin.users");
+  const [locale, setLocale] = useState<Locale>(() => {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return isLocale(saved) ? saved : DEFAULT_LOCALE;
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem(STORAGE_KEY, locale);
+    document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+  }, [locale]);
+
   return (
     <div className="flex min-h-screen">
       <aside className="w-60 border-r border-slate-200 bg-white p-4">
-        <div className="mb-6 flex items-center justify-between">
-          <span className="font-bold">{t("zh", "admin.title")}</span>
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <span className="truncate font-bold">{t(locale, "admin.title")}</span>
           <Badge>Vite SPA</Badge>
         </div>
         <nav className="space-y-1">
@@ -27,17 +44,25 @@ function AdminApp() {
               className="w-full justify-start"
               onClick={() => setActive(m.key)}
             >
-              {t("zh", m.key)}
+              {t(locale, m.key)}
             </Button>
           ))}
         </nav>
       </aside>
       <main className="flex-1 p-6">
+        <div className="mb-4 flex justify-end">
+          <LocaleSwitcher
+            locale={locale}
+            options={LOCALE_OPTIONS}
+            onChange={setLocale}
+            ariaLabel={t(locale, "common.switchLanguage")}
+          />
+        </div>
         <div className="grid gap-4 md:grid-cols-3">
           {MODULES.map((m) => (
             <Card key={m.key}>
-              <h2 className="font-semibold">{t("zh", m.key)}</h2>
-              <p className="mt-2 text-sm text-slate-600">{m.desc}</p>
+              <h2 className="font-semibold">{t(locale, m.key)}</h2>
+              <p className="mt-2 text-sm text-slate-600">{t(locale, m.descKey)}</p>
             </Card>
           ))}
         </div>

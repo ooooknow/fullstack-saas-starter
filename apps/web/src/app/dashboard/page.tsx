@@ -7,6 +7,7 @@ import {
   Button,
   DataTable,
   ErrorState,
+  LocaleSwitcher,
   MetricStat,
   ProgressBar,
   UserMenu,
@@ -28,10 +29,12 @@ import { useRouter } from "next/navigation";
 import { apiClient, getErrorMessage } from "../../lib/api";
 import { queryKeys } from "../../lib/query-keys";
 import { RequireAuth, useAuth } from "../../providers/AuthProvider";
+import { LOCALE_OPTIONS, useI18n } from "../../providers/LocaleProvider";
 
 function DashboardInner() {
   const { user, logout } = useAuth();
   const { pushToast } = useToast();
+  const { locale, setLocale, t } = useI18n();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -46,13 +49,20 @@ function DashboardInner() {
   return (
     <AppSidebarLayout
       storageKey="starter:sidebar:collapsed"
+      labels={{
+        collapseSidebar: t("common.collapseSidebar"),
+        expandSidebar: t("common.expandSidebar"),
+        openMenu: t("common.openMenu"),
+        closeMenu: t("common.closeMenu"),
+        closeBackdrop: t("common.closeBackdrop"),
+      }}
       brand={
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white">
             <Sparkles className="h-3.5 w-3.5" />
           </span>
           <span className="truncate text-sm font-bold tracking-tight text-slate-900">
-            SaaS Starter
+            {t("app.brand")}
           </span>
         </div>
       }
@@ -64,14 +74,14 @@ function DashboardInner() {
       navItems={[
         {
           key: "dashboard",
-          label: "Dashboard",
+          label: t("nav.dashboard"),
           icon: <LayoutDashboard className="h-4 w-4" />,
           active: true,
           onClick: () => router.push("/dashboard"),
         },
         {
           key: "home",
-          label: "Landing Home",
+          label: t("nav.home"),
           icon: <Home className="h-4 w-4" />,
           onClick: () => router.push("/"),
         },
@@ -79,7 +89,7 @@ function DashboardInner() {
       headerLeft={
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <LayoutDashboard className="h-4 w-4 text-slate-400" />
-          <span className="font-semibold text-slate-900">Workspace Overview</span>
+          <span className="font-semibold text-slate-900">{t("dashboard.workspaceOverview")}</span>
         </div>
       }
       headerRight={
@@ -87,16 +97,22 @@ function DashboardInner() {
           <Badge variant={user?.planTier === "PRO" ? "success" : "info"}>
             {user?.planTier ?? "FREE"}
           </Badge>
+          <LocaleSwitcher
+            locale={locale}
+            options={LOCALE_OPTIONS}
+            onChange={setLocale}
+            ariaLabel={t("common.switchLanguage")}
+          />
           <Button
             variant="secondary"
             size="sm"
             onClick={() => {
               void queryClient.invalidateQueries({ queryKey: queryKeys.quota.me });
-              pushToast({ title: "Quota metrics refreshed", variant: "success" });
+              pushToast({ title: t("dashboard.refreshedToast"), variant: "success" });
             }}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Refresh</span>
+            <span className="hidden sm:inline">{t("common.refresh")}</span>
           </Button>
         </div>
       }
@@ -106,13 +122,13 @@ function DashboardInner() {
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                 <Crown className="h-3.5 w-3.5 text-amber-500" />
-                {user?.planTier === "PRO" ? "PRO Plan" : "Daily Quotas"}
+                {user?.planTier === "PRO"
+                  ? t("dashboard.proPlanTitle")
+                  : t("dashboard.dailyQuotasTitle")}
               </span>
             </div>
             {user?.planTier === "PRO" ? (
-              <p className="text-[11px] text-slate-500">
-                Unlimited quotas active on this workspace.
-              </p>
+              <p className="text-[11px] text-slate-500">{t("dashboard.proUnlimitedDesc")}</p>
             ) : (
               <div className="space-y-2">
                 {quotas
@@ -134,19 +150,19 @@ function DashboardInner() {
           </div>
 
           <UserMenu
-            name={user?.nickname ?? "Member"}
+            name={user?.nickname ?? t("dashboard.defaultMember")}
             subtitle={user?.email}
             badge={user?.planTier}
             items={[
               {
                 key: "home",
-                label: "Back to home",
+                label: t("common.returnHome"),
                 icon: <Home className="h-3.5 w-3.5" />,
                 onClick: () => router.push("/"),
               },
               {
                 key: "logout",
-                label: "Sign out",
+                label: t("auth.logout"),
                 icon: <LogOut className="h-3.5 w-3.5" />,
                 danger: true,
                 onClick: () => void logout().then(() => router.replace("/login")),
@@ -159,64 +175,64 @@ function DashboardInner() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="space-y-1">
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Welcome back, {user?.nickname}
+            {t("dashboard.welcome", { name: user?.nickname ?? t("dashboard.defaultMember") })}
           </h1>
-          <p className="text-xs text-slate-500">
-            Unified Tailwind v4 Design Tokens, collapsible sidebar shell, and atomic Redis quota
-            snapshot.
-          </p>
+          <p className="text-xs text-slate-500">{t("dashboard.subtitle")}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <MetricStat
-            label="Active Plan"
+            label={t("dashboard.statPlan")}
             value={user?.planTier ?? "FREE"}
             hint={user?.email}
             icon={<Crown className="h-4 w-4" />}
           />
           <MetricStat
-            label="Access Role"
+            label={t("dashboard.statRole")}
             value={user?.role ?? "USER"}
-            hint="RBAC protected workspace"
+            hint={t("dashboard.statRoleHint")}
             icon={<ShieldCheck className="h-4 w-4" />}
           />
           <MetricStat
-            label="Quota Consumed Today"
+            label={t("dashboard.statConsumed")}
             value={totalUsed}
-            hint={`${quotas.length} active quota scopes`}
+            hint={t("dashboard.statScopesHint", { count: quotas.length })}
             icon={<Gauge className="h-4 w-4" />}
           />
         </div>
 
         {quotaQuery.isError ? (
           <ErrorState
-            message={getErrorMessage(quotaQuery.error)}
+            title={t("common.loadFailed")}
+            retryLabel={t("common.retry")}
+            message={getErrorMessage(quotaQuery.error, t("common.requestFailed"))}
             onRetry={() => void quotaQuery.refetch()}
           />
         ) : (
           <section className="space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Activity className="h-4 w-4 text-slate-500" />
-              <span>Daily Quota Policies</span>
+              <span>{t("dashboard.quotaTableTitle")}</span>
             </div>
             <DataTable
               loading={quotaQuery.isLoading}
               rows={quotas}
               rowKey={(row) => row.scope}
-              emptyTitle="No quota policies configured"
+              emptyTitle={t("dashboard.quotaEmpty")}
               columns={[
-                { key: "scope", header: "Scope", render: (row) => row.scope },
+                { key: "scope", header: t("dashboard.colScope"), render: (row) => row.scope },
                 {
                   key: "used",
-                  header: "Used",
+                  header: t("dashboard.colUsed"),
                   className: "tabular-nums",
                   render: (row) => String(row.used),
                 },
                 {
                   key: "remaining",
-                  header: "Remaining",
+                  header: t("dashboard.colRemaining"),
                   className: "tabular-nums",
-                  render: (row) => (row.remaining === null ? "Unlimited" : String(row.remaining)),
+                  render: (row) =>
+                    row.remaining === null ? t("dashboard.unlimited") : String(row.remaining),
                 },
               ]}
             />

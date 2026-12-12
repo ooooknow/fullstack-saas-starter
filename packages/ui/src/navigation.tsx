@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ChevronDown, Languages, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EmptyState } from "./feedback.js";
 import { Badge, cn, Skeleton } from "./primitives.js";
@@ -77,7 +77,7 @@ export function DataTable<T>({
   rows,
   rowKey,
   loading = false,
-  emptyTitle = "暂无数据",
+  emptyTitle = "No data",
   emptyDescription,
   className,
 }: DataTableProps<T>) {
@@ -149,6 +149,15 @@ export interface SidebarSection {
   items: readonly SidebarSectionItem[];
 }
 
+export interface AppSidebarLabels {
+  collapseSidebar?: string;
+  expandSidebar?: string;
+  openMenu?: string;
+  closeMenu?: string;
+  closeBackdrop?: string;
+  primaryNav?: string;
+}
+
 export interface AppSidebarLayoutProps {
   brand: ReactNode;
   brandCompact?: ReactNode;
@@ -157,6 +166,7 @@ export interface AppSidebarLayoutProps {
   headerLeft?: ReactNode;
   headerRight?: ReactNode;
   sidebarFooter?: ReactNode;
+  labels?: AppSidebarLabels;
   storageKey?: string;
   defaultCollapsed?: boolean;
   children: ReactNode;
@@ -176,10 +186,19 @@ export function AppSidebarLayout({
   headerLeft,
   headerRight,
   sidebarFooter,
+  labels,
   storageKey,
   defaultCollapsed = false,
   children,
 }: AppSidebarLayoutProps) {
+  const uiLabels = {
+    collapseSidebar: labels?.collapseSidebar ?? "Collapse sidebar",
+    expandSidebar: labels?.expandSidebar ?? "Expand sidebar",
+    openMenu: labels?.openMenu ?? "Open navigation menu",
+    closeMenu: labels?.closeMenu ?? "Close navigation",
+    closeBackdrop: labels?.closeBackdrop ?? "Close sidebar backdrop",
+    primaryNav: labels?.primaryNav ?? "Primary navigation",
+  };
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -212,7 +231,7 @@ export function AppSidebarLayout({
   function renderNavContent(isCompact: boolean, closeMobile?: () => void) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <nav aria-label="Primary navigation" className="space-y-1 p-2.5">
+        <nav aria-label={uiLabels.primaryNav} className="space-y-1 p-2.5">
           {navItems.map((item) => (
             <button
               key={item.key}
@@ -317,7 +336,7 @@ export function AppSidebarLayout({
             <button
               type="button"
               onClick={toggleCollapsed}
-              aria-label="收起侧边栏"
+              aria-label={uiLabels.collapseSidebar}
               className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               <PanelLeftClose className="h-4 w-4" />
@@ -330,7 +349,7 @@ export function AppSidebarLayout({
             <button
               type="button"
               onClick={toggleCollapsed}
-              aria-label="展开侧边栏"
+              aria-label={uiLabels.expandSidebar}
               className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               <PanelLeftOpen className="h-4 w-4" />
@@ -346,7 +365,7 @@ export function AppSidebarLayout({
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button
             type="button"
-            aria-label="关闭侧边栏"
+            aria-label={uiLabels.closeBackdrop}
             onClick={() => setMobileOpen(false)}
             className="fixed inset-0 bg-slate-950/45"
           />
@@ -355,7 +374,7 @@ export function AppSidebarLayout({
               <div className="min-w-0 truncate">{brand}</div>
               <button
                 type="button"
-                aria-label="关闭导航"
+                aria-label={uiLabels.closeMenu}
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               >
@@ -373,7 +392,7 @@ export function AppSidebarLayout({
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
-              aria-label="打开导航菜单"
+              aria-label={uiLabels.openMenu}
               onClick={() => setMobileOpen(true)}
               className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
             >
@@ -506,6 +525,46 @@ export function UserMenu({
         </div>
       ) : null}
     </div>
+  );
+}
+
+export interface LocaleSwitcherProps<T extends string = string> {
+  locale: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (next: T) => void;
+  ariaLabel?: string;
+  className?: string;
+}
+
+/**
+ * 轻量多语言切换器（Web / Admin 共享，无业务文案耦合）。
+ */
+export function LocaleSwitcher<T extends string = string>({
+  locale,
+  options,
+  onChange,
+  ariaLabel = "Switch language",
+  className,
+}: LocaleSwitcherProps<T>) {
+  const currentIdx = options.findIndex((o) => o.value === locale);
+  const nextOption = options[(currentIdx + 1) % options.length] ?? options[0];
+  const currentOption = options[currentIdx] ?? options[0];
+
+  if (!nextOption || !currentOption) return null;
+
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      onClick={() => onChange(nextOption.value)}
+      className={cn(
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900",
+        className,
+      )}
+    >
+      <Languages className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+      <span>{currentOption.label}</span>
+    </button>
   );
 }
 

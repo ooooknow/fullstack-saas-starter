@@ -1,16 +1,18 @@
 "use client";
 
 import { RegisterInputSchema } from "@starter/contract";
-import { Button, Card, FormField, Input, useToast } from "@starter/ui";
+import { Button, Card, FormField, Input, LocaleSwitcher, useToast } from "@starter/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { getErrorMessage } from "../../lib/api";
 import { useAuth } from "../../providers/AuthProvider";
+import { LOCALE_OPTIONS, useI18n } from "../../providers/LocaleProvider";
 
 export default function RegisterPage() {
   const { register } = useAuth();
   const { pushToast } = useToast();
+  const { locale, setLocale, t } = useI18n();
   const router = useRouter();
 
   const [nickname, setNickname] = useState("");
@@ -37,9 +39,9 @@ export default function RegisterPage() {
     if (!parsed.success) {
       const nextErrors: { nickname?: string; email?: string; password?: string } = {};
       for (const issue of parsed.error.issues) {
-        if (issue.path[0] === "email") nextErrors.email = "Please enter a valid email";
-        if (issue.path[0] === "password") nextErrors.password = "Password must be 8–72 characters";
-        if (issue.path[0] === "nickname") nextErrors.nickname = "Nickname too long";
+        if (issue.path[0] === "email") nextErrors.email = t("auth.invalidEmail");
+        if (issue.path[0] === "password") nextErrors.password = t("auth.invalidPasswordRange");
+        if (issue.path[0] === "nickname") nextErrors.nickname = t("auth.invalidNickname");
       }
       setFieldErrors(nextErrors);
       return;
@@ -48,10 +50,10 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await register(parsed.data);
-      pushToast({ title: "Account created", variant: "success" });
+      pushToast({ title: t("auth.registerSuccess"), variant: "success" });
       router.replace("/dashboard");
     } catch (error) {
-      setSubmitError(getErrorMessage(error, "Registration failed"));
+      setSubmitError(getErrorMessage(error, t("auth.registerFailed")));
     } finally {
       setSubmitting(false);
     }
@@ -61,31 +63,46 @@ export default function RegisterPage() {
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <Card className="w-full max-w-md space-y-6 p-6">
         <div className="space-y-1">
-          <Link href="/" className="text-xs font-medium text-slate-500 hover:text-slate-900">
-            ← Back home
-          </Link>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Create account</h1>
-          <p className="text-xs text-slate-500">Start building your SaaS workspace</p>
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/" className="text-xs font-medium text-slate-500 hover:text-slate-900">
+              {t("common.backHome")}
+            </Link>
+            <LocaleSwitcher
+              locale={locale}
+              options={LOCALE_OPTIONS}
+              onChange={setLocale}
+              ariaLabel={t("common.switchLanguage")}
+            />
+          </div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+            {t("auth.registerTitle")}
+          </h1>
+          <p className="text-xs text-slate-500">{t("auth.registerSubtitle")}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <FormField
-            label="Nickname"
+            label={t("auth.nicknameLabel")}
             htmlFor="reg-nickname"
-            hint="Optional"
+            hint={t("auth.nicknameHint")}
             error={fieldErrors.nickname}
           >
             <Input
               id="reg-nickname"
               type="text"
-              placeholder="Jane Doe"
+              placeholder={t("auth.nicknamePlaceholder")}
               value={nickname}
               hasError={Boolean(fieldErrors.nickname)}
               onChange={(e) => setNickname(e.target.value)}
             />
           </FormField>
 
-          <FormField label="Email" htmlFor="reg-email" required error={fieldErrors.email}>
+          <FormField
+            label={t("auth.emailLabel")}
+            htmlFor="reg-email"
+            required
+            error={fieldErrors.email}
+          >
             <Input
               id="reg-email"
               type="email"
@@ -97,12 +114,17 @@ export default function RegisterPage() {
             />
           </FormField>
 
-          <FormField label="Password" htmlFor="reg-password" required error={fieldErrors.password}>
+          <FormField
+            label={t("auth.passwordLabel")}
+            htmlFor="reg-password"
+            required
+            error={fieldErrors.password}
+          >
             <Input
               id="reg-password"
               type="password"
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t("auth.passwordPlaceholder")}
               value={password}
               hasError={Boolean(fieldErrors.password)}
               onChange={(e) => setPassword(e.target.value)}
@@ -119,14 +141,14 @@ export default function RegisterPage() {
           ) : null}
 
           <Button type="submit" loading={submitting} className="w-full">
-            Create account
+            {t("auth.registerSubmit")}
           </Button>
         </form>
 
         <div className="border-t border-slate-100 pt-4 text-xs text-slate-500">
-          Already have an account?{" "}
+          {t("auth.hasAccount")}{" "}
           <Link href="/login" className="font-medium text-slate-900 underline">
-            Sign in
+            {t("auth.goLogin")}
           </Link>
         </div>
       </Card>
