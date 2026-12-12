@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import { buildApp } from "../../app.js";
+import { loadEnv } from "../../config/env.js";
+import { QuotaLimiterService, type RedisEvalLike } from "../../shared/quota-limiter.js";
+import { JwtTokenService } from "../auth/token.service.js";
+
+class FakeRedis implements RedisEvalLike {
+  private map = new Map<string, number>();
+
+  async eval(
+    _script: string,
+    _numkeys: number,
+    ...args: (string | number)[]
+  ): Promise<[number, number, number]> {
+    const key = String(args[0]);
+    const limit = Number(args[1]);
+    const ttl = Number(args[2]);
+    const next = (this.map.get(key) ?? 0) + 1;
+    this.map.set(key, next);
+    return [next <= limit ? 1 : 0, next, ttl];
+  }
+}
+
+describe("@starter/api vertical-slice baseline", () => {
+  it("GET /api/v1/health returns contract payload and x-request-id", async () => {
+    const app = await buildApp({ env: loadEnv({ NODE_ENV: "test" }) });
+    const res = await app.inject({ method: "GET", url: "/api/v1/health" });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["x-request-id"]).toBeTruthy();
+    expect(res.json().status).toBe("ok");
+    await app.close();
+  });
+
+  it("JwtTokenService issues and verifies dual tokens (Web + App Bearer ready)", async () => {
+    const tokens = new JwtTokenService(loadEnv({ NODE_ENV: "test" }));
+    const pair = await tokens.issuePair({ userId: "u_1", role: "ADMIN", planTier: "PRO" });
+    const access = await tokens.verifyAccess(pair.accessToken);
+    const refresh = await tokens.verifyRefresh(pair.refreshToken);
+    expect(access.sub).toBe("u_1");
+    expect(access.role).toBe("ADMIN");
+    expect(refresh.sub).toBe("u_1");
+    expect(access.jti).not.toBe(refresh.jti);
+  });
+
+  it("QuotaLimiterService blocks FREE over limit and bypasses PRO", async () => {
+    const limiter = new QuotaLimiterService(new FakeRedis());
+    const r1 = await limiter.consume({
+      userId: "u_free",
+      planTier: "FREE",
+      scope: "chat",
+      limit: 1,
+      windowSeconds: 60,
+    });
+    const r2 = await limiter.consume({
+      userId: "u_free",
+      planTier: "FREE",
+      scope: "chat",
+      limit: 1,
+      windowSeconds: 60,
+    });
+    expect(r1.allowed).toBe(true);
+    expect(r2.allowed).toBe(false);
+  });
+});

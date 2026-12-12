@@ -1,0 +1,42 @@
+{
+  "name": "fullstack-saas-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Native Full-Stack TypeScript SaaS Monorepo Template (Fastify 5 + Drizzle + Next.js 15 PC/H5 + Vite Admin + Biome + AGENTS.md)",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "dev": "turbo run dev",
+    "dev:api": "pnpm --filter @starter/api dev",
+    "dev:web": "pnpm --filter @starter/web dev",
+    "dev:admin": "pnpm --filter @starter/admin dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "db:push": "pnpm --filter @starter/api db:push",
+    "db:generate": "pnpm --filter @starter/api db:generate",
+    "ai:setup-adapters": "node scripts/ai-hooks/setup-adapters.mjs",
+    "check:adapters": "node scripts/ai-hooks/sync-adapters.mjs",
+    "check:rules": "node scripts/check-ai-rules.mjs",
+    "ai:metrics": "node scripts/ai-hooks/ai-metrics.mjs",
+    "ai:roi": "node scripts/ai-roi-report.mjs",
+    "ai:memory-pull": "node scripts/ai-hooks/sync-memory.mjs",
+    "ai:memory-check": "node scripts/ai-hooks/sync-memory.mjs --check",
+    "scan:project": "node scripts/scan-project.mjs",
+    "check:contract": "node scripts/contract-check.mjs --config scripts/contract-check.manifest.json",
+    "sync:contract": "node scripts/contract-sync.mjs",
+    "check:contract:sync": "node scripts/contract-sync.mjs --check",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "turbo": "^2.4.0",
+    "typescript": "^5.7.3"
+  }
+}

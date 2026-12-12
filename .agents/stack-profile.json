@@ -1,0 +1,16 @@
+{
+  "entryPoint": "AGENTS.md",
+  "commandPrefix": "dev-",
+  "projectType": null,
+  "clientForm": null,
+  "preset": null,
+  "maturity": null,
+  "flavors": [
+    "react-nextjs",
+    "backend-node",
+    "database",
+    "fullstack"
+  ],
+  "enhancements": [],
+  "updatedAt": "2026-12-12"
+}

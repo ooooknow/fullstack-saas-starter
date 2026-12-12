@@ -1,0 +1,4 @@
+{
+  "_note": "契约四态 diff 对比项。默认空 = opt-in 门禁不启用。配对需人工确认（名字包含关系 + 值域 Jaccard >= 0.7 或同名），禁止运行时自动推断——仅值域重合而名字无关会产生误配。字段说明见 flavors/fullstack/skills/contract-sync-skill.md §6。",
+  "pairs": []
+}

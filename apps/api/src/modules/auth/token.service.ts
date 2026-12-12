@@ -1,0 +1,80 @@
+import { SignJWT, jwtVerify } from "jose";
+import { nanoid } from "nanoid";
+import type { AppEnv } from "../../config/env.js";
+
+export interface TokenClaims {
+  sub: string;
+  role: "USER" | "ADMIN";
+  planTier: "FREE" | "PRO";
+  jti: string;
+  type: "access" | "refresh";
+}
+
+export class JwtTokenService {
+  private readonly accessKey: Uint8Array;
+  private readonly refreshKey: Uint8Array;
+
+  constructor(private readonly env: AppEnv) {
+    this.accessKey = new TextEncoder().encode(env.JWT_ACCESS_SECRET);
+    this.refreshKey = new TextEncoder().encode(env.JWT_REFRESH_SECRET);
+  }
+
+  async issuePair(payload: { userId: string; role: "USER" | "ADMIN"; planTier: "FREE" | "PRO" }) {
+    const accessJti = nanoid();
+    const refreshJti = nanoid();
+
+    const accessToken = await new SignJWT({
+      role: payload.role,
+      planTier: payload.planTier,
+      type: "access",
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(payload.userId)
+      .setJti(accessJti)
+      .setIssuedAt()
+      .setExpirationTime(`${this.env.JWT_ACCESS_TTL_SECONDS}s`)
+      .sign(this.accessKey);
+
+    const refreshToken = await new SignJWT({
+      role: payload.role,
+      planTier: payload.planTier,
+      type: "refresh",
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(payload.userId)
+      .setJti(refreshJti)
+      .setIssuedAt()
+      .setExpirationTime(`${this.env.JWT_REFRESH_TTL_SECONDS}s`)
+      .sign(this.refreshKey);
+
+    return {
+      accessToken,
+      refreshToken,
+      accessJti,
+      refreshJti,
+      expiresInSeconds: this.env.JWT_ACCESS_TTL_SECONDS,
+    };
+  }
+
+  async verifyAccess(token: string): Promise<TokenClaims> {
+    const { payload } = await jwtVerify(token, this.accessKey);
+    return {
+      sub: String(payload.sub),
+      role: payload.role as "USER" | "ADMIN",
+      planTier: payload.planTier as "FREE" | "PRO",
+      jti: String(payload.jti),
+      type: "access",
+    };
+  }
+
+  async verifyRefresh(token: string): Promise<TokenClaims> {
+    const { payload } = await jwtVerify(token, this.refreshKey);
+    return {
+      sub: String(payload.sub),
+      role: payload.role as "USER" | "ADMIN",
+      planTier: payload.planTier as "FREE" | "PRO",
+      jti: String(payload.jti),
+      type: "refresh",
+    };
+  }
+}
