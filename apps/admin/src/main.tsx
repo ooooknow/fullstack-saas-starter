@@ -1,4 +1,13 @@
-import { DEFAULT_LOCALE, isLocale, type Locale, type MessageKey, t } from "@starter/i18n";
+import {
+  DEFAULT_LOCALE,
+  HTML_LANG_MAP,
+  isLocale,
+  LOCALE_LABELS,
+  type Locale,
+  type MessageKey,
+  SUPPORTED_LOCALES,
+  t,
+} from "@starter/i18n";
 import { Badge, Button, Card, LocaleSwitcher } from "@starter/ui";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -6,10 +15,10 @@ import "./index.css";
 
 const STORAGE_KEY = "starter:admin:locale";
 
-const LOCALE_OPTIONS = [
-  { value: "zh" as const, label: "中文" },
-  { value: "en" as const, label: "EN" },
-];
+const LOCALE_OPTIONS = SUPPORTED_LOCALES.map((value) => ({
+  value,
+  label: LOCALE_LABELS[value],
+}));
 
 const MODULES: readonly { key: MessageKey; descKey: MessageKey }[] = [
   { key: "admin.users", descKey: "admin.usersDesc" },
@@ -26,7 +35,8 @@ function AdminApp() {
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, locale);
-    document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+    document.documentElement.lang = HTML_LANG_MAP[locale];
+    document.title = t(locale, "app.adminDocumentTitle");
   }, [locale]);
 
   return (
@@ -34,7 +44,7 @@ function AdminApp() {
       <aside className="w-60 border-r border-slate-200 bg-white p-4">
         <div className="mb-6 flex items-center justify-between gap-2">
           <span className="truncate font-bold">{t(locale, "admin.title")}</span>
-          <Badge>Vite SPA</Badge>
+          <Badge className="shrink-0">{t(locale, "admin.badge")}</Badge>
         </div>
         <nav className="space-y-1">
           {MODULES.map((m) => (

@@ -1,16 +1,42 @@
-export type Locale = "zh" | "en";
+export type Locale = "zh" | "zh-HK" | "en";
 export type MessageParams = Record<string, string | number>;
 
 export const DEFAULT_LOCALE: Locale = "zh";
-export const SUPPORTED_LOCALES = ["zh", "en"] as const;
+export const SUPPORTED_LOCALES = ["zh", "zh-HK", "en"] as const;
+
+export const LOCALE_LABELS: Record<Locale, string> = {
+  zh: "简体中文",
+  "zh-HK": "繁體中文",
+  en: "English",
+};
+
+export const HTML_LANG_MAP: Record<Locale, string> = {
+  zh: "zh-CN",
+  "zh-HK": "zh-HK",
+  en: "en",
+};
 
 export function isLocale(value: unknown): value is Locale {
-  return value === "zh" || value === "en";
+  return value === "zh" || value === "zh-HK" || value === "en";
+}
+
+export function normalizeLocale(raw?: string | null): Locale {
+  if (!raw) return DEFAULT_LOCALE;
+  const lower = raw.toLowerCase();
+  if (lower.startsWith("zh-hk") || lower.startsWith("zh-tw") || lower.startsWith("zh-hant")) {
+    return "zh-HK";
+  }
+  if (lower.startsWith("en")) return "en";
+  if (lower.startsWith("zh")) return "zh";
+  return DEFAULT_LOCALE;
 }
 
 export const zh = {
   "app.title": "Full-Stack SaaS Starter",
   "app.brand": "SaaS Starter",
+  "app.documentTitle": "Full-Stack SaaS Starter — 全栈商业基座",
+  "app.adminDocumentTitle": "运营管理后台",
+  "app.platformBadge": "PC + H5 响应式",
   "app.tagline": "AI-Native 全栈副业母版（PC / H5 / Admin / App 就绪）",
   "app.subtitle":
     "Next.js 16 App Router 响应式一体（PC 桌面工作台 + H5 移动适配），与 Fastify 5 + Drizzle 后端及 Vite 8 独立运营后台 100% 共享 Zod 4 契约。",
@@ -32,13 +58,18 @@ export const zh = {
   "common.refresh": "刷新",
   "common.retry": "重试",
   "common.loadFailed": "加载失败",
-  "common.requestFailed": "请求失败，请稍后重试",
-  "common.switchLanguage": "切换语言",
-  "common.collapseSidebar": "收起侧边栏",
+  "common.requestFailed": "发生错误，请稍后重试。",
+  "common.switchLanguage": "选择语言",
+  "common.collapseSidebar": "收回侧边栏",
   "common.expandSidebar": "展开侧边栏",
   "common.openMenu": "打开导航菜单",
   "common.closeMenu": "关闭导航",
   "common.closeBackdrop": "关闭侧边栏",
+
+  "plan.FREE": "Free 计划",
+  "plan.PRO": "Pro 计划",
+  "role.USER": "普通用户",
+  "role.ADMIN": "管理员",
 
   "auth.login": "登录",
   "auth.register": "注册",
@@ -70,7 +101,7 @@ export const zh = {
   "dashboard.welcome": "欢迎回来，{name}",
   "dashboard.subtitle": "统一 Tailwind v4 设计令牌、可折叠侧边栏外壳与 Redis 原子配额监控。",
   "dashboard.refreshedToast": "已刷新配额数据",
-  "dashboard.proPlanTitle": "PRO 专业版",
+  "dashboard.proPlanTitle": "Pro 计划",
   "dashboard.dailyQuotasTitle": "每日配额",
   "dashboard.proUnlimitedDesc": "当前工作空间已解锁无限配额。",
   "dashboard.defaultMember": "成员",
@@ -87,6 +118,7 @@ export const zh = {
   "dashboard.unlimited": "不限",
 
   "admin.title": "运营管理后台",
+  "admin.badge": "管理后台",
   "admin.users": "用户与会员",
   "admin.usersDesc": "管理注册用户、人工升级 Pro 套餐与配额查询",
   "admin.billing": "订单与支付日志",
@@ -97,9 +129,108 @@ export const zh = {
 
 export type MessageKey = keyof typeof zh;
 
+export const zhHK: Record<MessageKey, string> = {
+  "app.title": "Full-Stack SaaS Starter",
+  "app.brand": "SaaS Starter",
+  "app.documentTitle": "Full-Stack SaaS Starter — 全棧商業基座",
+  "app.adminDocumentTitle": "營運管理後台",
+  "app.platformBadge": "PC + H5 響應式",
+  "app.tagline": "AI-Native 全棧副業母版（PC / H5 / Admin / App 就緒）",
+  "app.subtitle":
+    "Next.js 16 App Router 響應式一體（PC 桌面工作台 + H5 移動適配），與 Fastify 5 + Drizzle 後端及 Vite 8 獨立營運後台 100% 共享 Zod 4 契約。",
+  "app.footer":
+    "Powered by Turborepo · Fastify 5 · Drizzle ORM · Next.js 16 · Tailwind 4 · Biome 2",
+  "home.enterDashboard": "進入控制台",
+  "home.demoLogin": "登錄體驗",
+  "home.stackTitle": "商業全棧底座已就緒（B1 + B2 + B3.2）",
+  "home.stackItem1": "@starter/contract — Zod 4 契約與錯誤碼真源",
+  "home.stackItem2": "@starter/api-client — 單飛 401 刷新鎖 + GET/POST SSE 幀解析",
+  "home.stackItem3": "@starter/ui — 統一設計令牌 + 可折疊側邊欄 + 商業組件套件",
+  "home.stackItem4": "Auth + Lua 配額 + Storage Port + AI SDK v7 + SSRF 安全抓取 + BullMQ/SSE",
+
+  "nav.home": "首頁",
+  "nav.dashboard": "工作台",
+  "nav.pricing": "定價",
+  "common.backHome": "← 返回首頁",
+  "common.returnHome": "返回產品首頁",
+  "common.refresh": "刷新",
+  "common.retry": "重試",
+  "common.loadFailed": "載入失敗",
+  "common.requestFailed": "發生錯誤，請稍後重試。",
+  "common.switchLanguage": "選擇語言",
+  "common.collapseSidebar": "收回側邊欄",
+  "common.expandSidebar": "展開側邊欄",
+  "common.openMenu": "打開導航選單",
+  "common.closeMenu": "關閉導航",
+  "common.closeBackdrop": "關閉側邊欄",
+
+  "plan.FREE": "Free 計劃",
+  "plan.PRO": "Pro 計劃",
+  "role.USER": "普通用戶",
+  "role.ADMIN": "管理員",
+
+  "auth.login": "登錄",
+  "auth.register": "註冊",
+  "auth.logout": "退出登錄",
+  "auth.loginSubtitle": "雙 Token 會話：HttpOnly Cookie + 單飛 401 自動續期",
+  "auth.registerTitle": "創建賬號",
+  "auth.registerSubtitle": "快速開啟你的全棧 SaaS 工作空間",
+  "auth.emailLabel": "郵箱地址",
+  "auth.passwordLabel": "密碼",
+  "auth.passwordPlaceholder": "至少 8 位字符",
+  "auth.nicknameLabel": "暱稱",
+  "auth.nicknameHint": "選填",
+  "auth.nicknamePlaceholder": "例如：Alex",
+  "auth.invalidEmail": "請輸入合法郵箱地址",
+  "auth.invalidPasswordMin": "密碼長度至少 8 位",
+  "auth.invalidPasswordRange": "密碼長度需在 8–72 位之間",
+  "auth.invalidNickname": "暱稱長度超出限制",
+  "auth.loginSuccess": "登錄成功",
+  "auth.loginFailed": "郵箱或密碼錯誤",
+  "auth.registerSuccess": "賬號創建成功",
+  "auth.registerFailed": "註冊失敗，請檢查輸入信息",
+  "auth.registerSubmit": "創建賬號",
+  "auth.noAccount": "還沒有賬號？",
+  "auth.goRegister": "立即註冊",
+  "auth.hasAccount": "已有賬號？",
+  "auth.goLogin": "去登錄",
+
+  "dashboard.workspaceOverview": "工作台概覽",
+  "dashboard.welcome": "歡迎回來，{name}",
+  "dashboard.subtitle": "統一 Tailwind v4 設計令牌、可折疊側邊欄外殼與 Redis 原子配額監控。",
+  "dashboard.refreshedToast": "已刷新配額數據",
+  "dashboard.proPlanTitle": "Pro 計劃",
+  "dashboard.dailyQuotasTitle": "每日配額",
+  "dashboard.proUnlimitedDesc": "目前工作空間已解鎖無限配額。",
+  "dashboard.defaultMember": "成員",
+  "dashboard.statPlan": "目前套餐",
+  "dashboard.statRole": "訪問角色",
+  "dashboard.statRoleHint": "RBAC 權限隔離工作空間",
+  "dashboard.statConsumed": "今日已用配額",
+  "dashboard.statScopesHint": "{count} 項生效配額策略",
+  "dashboard.quotaTableTitle": "每日配額策略",
+  "dashboard.quotaEmpty": "暫無配額策略配置",
+  "dashboard.colScope": "策略維度",
+  "dashboard.colUsed": "已用",
+  "dashboard.colRemaining": "剩餘",
+  "dashboard.unlimited": "不限",
+
+  "admin.title": "營運管理後台",
+  "admin.badge": "管理後台",
+  "admin.users": "用戶與會員",
+  "admin.usersDesc": "管理註冊用戶、人工升級 Pro 套餐與配額查詢",
+  "admin.billing": "訂單與支付日誌",
+  "admin.billingDesc": "審查 Stripe / 微信支付 Webhook 冪等日誌",
+  "admin.queues": "非同步隊列監控",
+  "admin.queuesDesc": "監控 BullMQ 非同步任務隊列與失敗任務重試",
+};
+
 export const en: Record<MessageKey, string> = {
   "app.title": "Full-Stack SaaS Starter",
   "app.brand": "SaaS Starter",
+  "app.documentTitle": "Full-Stack SaaS Starter — Commercial SaaS Baseline",
+  "app.adminDocumentTitle": "Operations Console",
+  "app.platformBadge": "PC + Mobile",
   "app.tagline": "AI-Native Full-Stack Monorepo (PC / H5 / Admin / App Ready)",
   "app.subtitle":
     "Responsive Next.js 16 App Router (PC + H5) sharing 100% Zod 4 contracts with a Fastify 5 + Drizzle backend and standalone Vite 8 Admin SPA.",
@@ -121,13 +252,18 @@ export const en: Record<MessageKey, string> = {
   "common.refresh": "Refresh",
   "common.retry": "Retry",
   "common.loadFailed": "Failed to load",
-  "common.requestFailed": "Request failed. Please try again later.",
-  "common.switchLanguage": "Switch language",
-  "common.collapseSidebar": "Collapse sidebar",
-  "common.expandSidebar": "Expand sidebar",
+  "common.requestFailed": "An error occurred, please try again later.",
+  "common.switchLanguage": "Choose Language",
+  "common.collapseSidebar": "Collapse Sidebar",
+  "common.expandSidebar": "Expand Sidebar",
   "common.openMenu": "Open navigation menu",
   "common.closeMenu": "Close navigation",
   "common.closeBackdrop": "Close sidebar backdrop",
+
+  "plan.FREE": "Free Plan",
+  "plan.PRO": "Pro Plan",
+  "role.USER": "Member",
+  "role.ADMIN": "Admin",
 
   "auth.login": "Sign In",
   "auth.register": "Get Started",
@@ -160,7 +296,7 @@ export const en: Record<MessageKey, string> = {
   "dashboard.subtitle":
     "Unified Tailwind v4 Design Tokens, collapsible sidebar shell, and atomic Redis quota snapshot.",
   "dashboard.refreshedToast": "Quota metrics refreshed",
-  "dashboard.proPlanTitle": "PRO Plan",
+  "dashboard.proPlanTitle": "Pro Plan",
   "dashboard.dailyQuotasTitle": "Daily Quotas",
   "dashboard.proUnlimitedDesc": "Unlimited quotas active on this workspace.",
   "dashboard.defaultMember": "Member",
@@ -177,6 +313,7 @@ export const en: Record<MessageKey, string> = {
   "dashboard.unlimited": "Unlimited",
 
   "admin.title": "Operations Console",
+  "admin.badge": "Admin SPA",
   "admin.users": "Users & Plans",
   "admin.usersDesc": "Manage registered users, upgrade Pro plans, and inspect quotas",
   "admin.billing": "Billing & Webhooks",
@@ -185,10 +322,15 @@ export const en: Record<MessageKey, string> = {
   "admin.queuesDesc": "Monitor BullMQ async queues and retry failed jobs",
 };
 
-export const dictionaries = { zh, en } as const;
+export const dictionaries: Record<Locale, Record<MessageKey, string>> = {
+  zh,
+  "zh-HK": zhHK,
+  en,
+};
 
 export function t(locale: Locale, key: MessageKey, params?: MessageParams): string {
-  const template = locale === "en" ? en[key] : zh[key];
+  const dict = dictionaries[locale] ?? dictionaries[DEFAULT_LOCALE];
+  const template = dict[key] ?? dictionaries.en[key];
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (_, token: string) =>
     params[token] !== undefined ? String(params[token]) : `{${token}}`,

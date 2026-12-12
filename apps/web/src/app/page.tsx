@@ -12,7 +12,7 @@ export default function HomePage() {
       <header className="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold">{t("app.title")}</span>
-          <Badge variant="info">PC + H5</Badge>
+          <Badge variant="info">{t("app.platformBadge")}</Badge>
         </div>
         <div className="flex items-center gap-2">
           <LocaleSwitcher

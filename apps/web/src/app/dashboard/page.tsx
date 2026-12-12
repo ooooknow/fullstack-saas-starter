@@ -95,7 +95,7 @@ function DashboardInner() {
       headerRight={
         <div className="flex items-center gap-2">
           <Badge variant={user?.planTier === "PRO" ? "success" : "info"}>
-            {user?.planTier ?? "FREE"}
+            {user?.planTier === "PRO" ? t("plan.PRO") : t("plan.FREE")}
           </Badge>
           <LocaleSwitcher
             locale={locale}
@@ -152,7 +152,7 @@ function DashboardInner() {
           <UserMenu
             name={user?.nickname ?? t("dashboard.defaultMember")}
             subtitle={user?.email}
-            badge={user?.planTier}
+            badge={user?.planTier === "PRO" ? t("plan.PRO") : t("plan.FREE")}
             items={[
               {
                 key: "home",
@@ -183,13 +183,13 @@ function DashboardInner() {
         <div className="grid gap-4 sm:grid-cols-3">
           <MetricStat
             label={t("dashboard.statPlan")}
-            value={user?.planTier ?? "FREE"}
+            value={user?.planTier === "PRO" ? t("plan.PRO") : t("plan.FREE")}
             hint={user?.email}
             icon={<Crown className="h-4 w-4" />}
           />
           <MetricStat
             label={t("dashboard.statRole")}
-            value={user?.role ?? "USER"}
+            value={user?.role === "ADMIN" ? t("role.ADMIN") : t("role.USER")}
             hint={t("dashboard.statRoleHint")}
             icon={<ShieldCheck className="h-4 w-4" />}
           />

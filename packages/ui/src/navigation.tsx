@@ -1,6 +1,14 @@
 "use client";
 
-import { ChevronDown, Languages, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Languages,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { EmptyState } from "./feedback.js";
 import { Badge, cn, Skeleton } from "./primitives.js";
@@ -537,7 +545,7 @@ export interface LocaleSwitcherProps<T extends string = string> {
 }
 
 /**
- * 轻量多语言切换器（Web / Admin 共享，无业务文案耦合）。
+ * 轻量多语言下拉切换器（支持 2 / 3 / N 语种，Web / Admin 共享，无业务文案耦合）。
  */
 export function LocaleSwitcher<T extends string = string>({
   locale,
@@ -546,25 +554,82 @@ export function LocaleSwitcher<T extends string = string>({
   ariaLabel = "Switch language",
   className,
 }: LocaleSwitcherProps<T>) {
-  const currentIdx = options.findIndex((o) => o.value === locale);
-  const nextOption = options[(currentIdx + 1) % options.length] ?? options[0];
-  const currentOption = options[currentIdx] ?? options[0];
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  if (!nextOption || !currentOption) return null;
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const currentOption = options.find((o) => o.value === locale) ?? options[0];
+  if (!currentOption) return null;
 
   return (
-    <button
-      type="button"
-      aria-label={ariaLabel}
-      onClick={() => onChange(nextOption.value)}
-      className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900",
-        className,
-      )}
-    >
-      <Languages className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-      <span>{currentOption.label}</span>
-    </button>
+    <div ref={containerRef} className={cn("relative", className)}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((prev) => !prev)}
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      >
+        <Languages className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+        <span>{currentOption.label}</span>
+        <ChevronDown
+          className={cn(
+            "h-3 w-3 shrink-0 text-slate-400 transition-transform duration-150",
+            open ? "rotate-180" : "",
+          )}
+        />
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute top-full right-0 z-40 mt-1.5 min-w-[132px] rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+        >
+          {options.map((opt) => {
+            const active = opt.value === locale;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                onClick={() => {
+                  setOpen(false);
+                  onChange(opt.value);
+                }}
+                className={cn(
+                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
+                  active
+                    ? "bg-slate-100 text-slate-900"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                )}
+              >
+                <span>{opt.label}</span>
+                {active ? <Check className="h-3.5 w-3.5 shrink-0 text-slate-900" /> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
   );
 }
 

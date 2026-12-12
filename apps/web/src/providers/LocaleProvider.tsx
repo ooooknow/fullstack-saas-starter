@@ -2,10 +2,13 @@
 
 import {
   DEFAULT_LOCALE,
+  HTML_LANG_MAP,
   isLocale,
+  LOCALE_LABELS,
   type Locale,
   type MessageKey,
   type MessageParams,
+  SUPPORTED_LOCALES,
   t as translate,
 } from "@starter/i18n";
 import {
@@ -20,10 +23,10 @@ import {
 
 const STORAGE_KEY = "starter:locale";
 
-export const LOCALE_OPTIONS = [
-  { value: "zh" as const, label: "中文" },
-  { value: "en" as const, label: "EN" },
-];
+export const LOCALE_OPTIONS = SUPPORTED_LOCALES.map((value) => ({
+  value,
+  label: LOCALE_LABELS[value],
+}));
 
 interface LocaleContextValue {
   locale: Locale;
@@ -44,7 +47,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+    document.documentElement.lang = HTML_LANG_MAP[locale];
+    document.title = translate(locale, "app.documentTitle");
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
