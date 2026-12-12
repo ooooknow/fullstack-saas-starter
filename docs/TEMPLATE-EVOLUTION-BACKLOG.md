@@ -1,6 +1,6 @@
 # Full-Stack SaaS Starter 商业化能力演进与反哺清单（Backlog）
 
-> **定位**：本仓采用 **“以战养模板”** 演进策略——先在业务项目中真刀真枪开发并经受测试/压测验证，再按严格剥离红线将 **100% 领域无关的商业 SaaS 高复用能力（后端底座 + 用户端通用 UI 框架 + Admin 全栈管理后台框架）** 分 5 批（`B1–B5`，共 16 项）回流沉淀到本母版。
+> **定位**：本仓采用 **“以战养模板”** 演进策略——先在业务项目中真刀真枪开发并经受测试/压测验证，再按严格剥离红线将 **100% 领域无关的商业 SaaS 高复用能力（后端底座 + 用户端通用 UI 框架 + Admin 全栈管理后台 + 生产上线安全与部署包）** 分 5 批（`B1–B5`，共 18 项）回流沉淀到本母版。
 
 ## 当前基线（v0.4.0｜2026-12-12 已完成 B1 + B2 回流）已具备
 - Monorepo（pnpm + Turborepo 2.11 + Biome 2.6 + `AGENTS.md` + 18 个 `dev-*` 技能 + 8 个 Subagent）
@@ -27,9 +27,11 @@
 | **B4** | `B4.1` | `[ ]` | `apps/api/src/shared/` + `apps/api/src/modules/billing/` + `apps/web/src/app/{pricing,profile}/` | Redis IP 限流中间件（防登录爆破）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页 + `UpgradeModal` + `/profile` 账单管理页模板 | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录；双视口通过 |
 | **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 完整可实跑的 Vite 8 Admin 全栈运营后台框架（复用 `@starter/ui`：管理员登录、KPI 概览、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测 4 视图 0 报错 |
 | **B4** | `B4.3` | `[ ]` | `apps/web/src/app/page.tsx` + `components/landing/` | 高转化通用 SaaS 官网 Landing 模板（顶栏导航 / Hero / 核心能力展示 / 信任背书 / 用户口碑 / 定价 CTA / 页脚，100% 领域无关） | PC & H5 双视口视觉走查通过、0 业务耦合 |
+| **B4** | `B4.4` | `[ ]` | `apps/api/src/` | 生产安全加固基线（`trustProxy` 真实 IP + `@fastify/helmet` + `COOKIE_DOMAIN` + 生产强密钥启动拒止 + 全局每日 LLM 预算熔断器） | 单测覆盖弱密钥拒止、预算熔断与安全响应头 |
 | **B5** | `B5.1` | `[ ]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（`storageState` 登录态复用）+ `bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口全绿 |
 | **B5** | `B5.2` | `[ ]` | `infra/` | 生产 Docker 镜像实测构建优化（含 `NEXT_PUBLIC_API_URL` build arg 与健康检查）回流 | `docker compose prod build` 一次通过 |
 | **B5** | `B5.3` | `[ ]` | 仓库发布 | 更新文档与能力矩阵，打 `v1.0.0` 正式商业母版 Tag | 10 分钟克隆启动任意新副业 SaaS |
+| **B5** | `B5.4` | `[ ]` | `apps/api/src/db/` + `infra/` + `.github/` | 生产上线部署包：`drizzle-kit migrate` 版本化 SQL 迁移 + `/health/ready` 探活 + `Caddyfile` / `nginx.conf`（SSE 零缓冲）+ `scripts/backup-pg.sh` + CD 流水线模板 | 迁移、就绪探针与反代配置检验全绿，直接上线生产 |
 
 ---
 
