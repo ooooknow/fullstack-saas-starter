@@ -16,3 +16,4 @@ test-results/
 next-env.d.ts
 *.tsbuildinfo
 .uploads/
+.playwright-mcp/

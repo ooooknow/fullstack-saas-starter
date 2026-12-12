@@ -14,6 +14,7 @@ export class HttpRequestError extends Error {
 
 export interface ApiClientConfig {
   baseUrl: string;
+  credentials?: RequestCredentials;
   getAccessToken?: () => string | null;
   refreshAccessToken?: () => Promise<string | null>;
   onUnauthorized?: () => void;
@@ -25,9 +26,6 @@ export interface SseFrame {
   data: string;
 }
 
-/**
- * 跨 chunk 安全的 SSE 帧解析器（解决网络分片截断 data: JSON 帧导致 JSON.parse 崩溃的经典坑）。
- */
 export function parseSseBuffer(buffer: string): { frames: SseFrame[]; rest: string } {
   const normalized = buffer.replace(/\r\n/g, "\n");
   const blocks = normalized.split("\n\n");
@@ -52,12 +50,9 @@ export function parseSseBuffer(buffer: string): { frames: SseFrame[]; rest: stri
   return { frames, rest };
 }
 
-/**
- * 跨端复用 HTTP / SSE 客户端（Web / Admin / Expo Mobile 共用）：
- * - 内置单飞（Single-Flight）401 并发自动刷新锁：页面并发 5 个请求同时 401 时仅触发 1 次 refresh。
- */
 export function createApiClient(config: ApiClientConfig) {
   const fetchFn = config.fetchImpl ?? fetch;
+  const defaultCredentials = config.credentials ?? "include";
   let refreshPromise: Promise<string | null> | null = null;
 
   async function refreshSingleFlight(): Promise<string | null> {
@@ -85,14 +80,25 @@ export function createApiClient(config: ApiClientConfig) {
     }
 
     const url = `${config.baseUrl.replace(/\/$/, "")}${path}`;
-    const res = await fetchFn(url, { ...fetchInit, headers });
+    const res = await fetchFn(url, {
+      credentials: fetchInit.credentials ?? defaultCredentials,
+      ...fetchInit,
+      headers,
+    });
 
     if (res.status === 401 && !skipAuthRefresh && config.refreshAccessToken) {
       const nextToken = await refreshSingleFlight();
       if (nextToken) {
         headers.set("Authorization", `Bearer ${nextToken}`);
-        const retried = await fetchFn(url, { ...fetchInit, headers });
-        if (retried.ok) return (await retried.json()) as T;
+        const retried = await fetchFn(url, {
+          credentials: fetchInit.credentials ?? defaultCredentials,
+          ...fetchInit,
+          headers,
+        });
+        if (retried.ok) {
+          if (retried.status === 204) return undefined as T;
+          return (await retried.json()) as T;
+        }
       }
       config.onUnauthorized?.();
     }
@@ -120,23 +126,42 @@ export function createApiClient(config: ApiClientConfig) {
     path: string,
     body: unknown,
     handlers: {
+      method?: "GET" | "POST";
       onFrame: (frame: SseFrame) => void;
       signal?: AbortSignal;
     },
   ): Promise<void> {
+    const method = handlers.method ?? (body === undefined ? "GET" : "POST");
     const headers = new Headers({
-      "Content-Type": "application/json",
       Accept: "text/event-stream",
     });
+    if (method === "POST") {
+      headers.set("Content-Type", "application/json");
+    }
     const token = config.getAccessToken?.();
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
-    const res = await fetchFn(`${config.baseUrl.replace(/\/$/, "")}${path}`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-      signal: handlers.signal,
-    });
+    const url = `${config.baseUrl.replace(/\/$/, "")}${path}`;
+    const doFetch = () =>
+      fetchFn(url, {
+        method,
+        credentials: defaultCredentials,
+        headers,
+        body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+        signal: handlers.signal,
+      });
+
+    let res = await doFetch();
+    if (res.status === 401 && config.refreshAccessToken) {
+      const nextToken = await refreshSingleFlight();
+      if (nextToken) {
+        headers.set("Authorization", `Bearer ${nextToken}`);
+        res = await doFetch();
+      } else {
+        config.onUnauthorized?.();
+      }
+    }
+
     if (!res.ok || !res.body) {
       throw new HttpRequestError(res.status, `SSE_${res.status}`, res.statusText);
     }
@@ -152,6 +177,10 @@ export function createApiClient(config: ApiClientConfig) {
         const parsed = parseSseBuffer(buffer);
         buffer = parsed.rest;
         for (const frame of parsed.frames) handlers.onFrame(frame);
+      }
+      if (buffer.trim()) {
+        const tail = parseSseBuffer(`${buffer}\n\n`);
+        for (const frame of tail.frames) handlers.onFrame(frame);
       }
     } finally {
       reader.releaseLock();

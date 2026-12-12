@@ -1,0 +1,281 @@
+"use client";
+
+import { AlertTriangle, CheckCircle2, Inbox, Info, X, XCircle } from "lucide-react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { Button, cn } from "./primitives.js";
+
+export interface EmptyStateProps {
+  title: string;
+  description?: string;
+  icon?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+}
+
+export function EmptyState({ title, description, icon, action, className }: EmptyStateProps) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center",
+        className,
+      )}
+    >
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        {icon ?? <Inbox className="h-5 w-5" />}
+      </div>
+      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      {description ? <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p> : null}
+      {action ? <div className="mt-4">{action}</div> : null}
+    </div>
+  );
+}
+
+export interface ErrorStateProps {
+  title?: string;
+  message: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+  className?: string;
+}
+
+export function ErrorState({
+  title = "加载失败",
+  message,
+  onRetry,
+  retryLabel = "重试",
+  className,
+}: ErrorStateProps) {
+  return (
+    <div
+      role="alert"
+      className={cn(
+        "flex flex-col items-center justify-center rounded-xl border border-rose-200 bg-rose-50/50 px-6 py-10 text-center",
+        className,
+      )}
+    >
+      <AlertTriangle className="mb-2 h-6 w-6 text-rose-500" />
+      <h3 className="text-sm font-semibold text-rose-900">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-rose-700">{message}</p>
+      {onRetry ? (
+        <Button variant="secondary" size="sm" onClick={onRetry} className="mt-4">
+          {retryLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+export interface ModalProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  footer?: ReactNode;
+  maxWidthClassName?: string;
+}
+
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  maxWidthClassName = "max-w-lg",
+}: ModalProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px]"
+      />
+      <div
+        className={cn(
+          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl",
+          maxWidthClassName,
+        )}
+      >
+        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4">
+          <div className="min-w-0 pr-4">
+            <h2 className="truncate text-base font-semibold text-slate-900">{title}</h2>
+            {description ? <p className="mt-0.5 text-xs text-slate-500">{description}</p> : null}
+          </div>
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={onClose}
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        {footer ? (
+          <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3">
+            {footer}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export interface ConfirmDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  description: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  loading?: boolean;
+}
+
+export function ConfirmDialog({
+  open,
+  onClose,
+  onConfirm,
+  title,
+  description,
+  confirmLabel = "确认",
+  cancelLabel = "取消",
+  destructive = false,
+  loading = false,
+}: ConfirmDialogProps) {
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      maxWidthClassName="max-w-md"
+      footer={
+        <>
+          <Button variant="secondary" size="sm" onClick={onClose} disabled={loading}>
+            {cancelLabel}
+          </Button>
+          <Button
+            variant={destructive ? "danger" : "primary"}
+            size="sm"
+            loading={loading}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <p className="text-sm text-slate-600">{description}</p>
+    </Modal>
+  );
+}
+
+export interface ToastItem {
+  id: string;
+  title: string;
+  description?: string;
+  variant?: "info" | "success" | "error";
+}
+
+interface ToastContextValue {
+  pushToast: (toast: Omit<ToastItem, "id">) => void;
+}
+
+const ToastContext = createContext<ToastContextValue | null>(null);
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const dismiss = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const pushToast = useCallback(
+    (toast: Omit<ToastItem, "id">) => {
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      setToasts((prev) => [...prev.slice(-3), { ...toast, id }]);
+      setTimeout(() => dismiss(id), 4000);
+    },
+    [dismiss],
+  );
+
+  const value = useMemo(() => ({ pushToast }), [pushToast]);
+
+  return (
+    <ToastContext.Provider value={value}>
+      {children}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed right-4 bottom-20 z-50 flex w-full max-w-xs flex-col gap-2 lg:bottom-4"
+      >
+        {toasts.map((item) => {
+          const icon =
+            item.variant === "success" ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            ) : item.variant === "error" ? (
+              <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            ) : (
+              <Info className="h-4 w-4 shrink-0 text-sky-600" />
+            );
+
+          return (
+            <div
+              key={item.id}
+              className="pointer-events-auto flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3 shadow-lg"
+            >
+              {icon}
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-slate-900">{item.title}</p>
+                {item.description ? (
+                  <p className="mt-0.5 text-xs text-slate-500">{item.description}</p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={() => dismiss(item.id)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </ToastContext.Provider>
+  );
+}
+
+export function useToast(): ToastContextValue {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    throw new Error("useToast must be used within ToastProvider");
+  }
+  return ctx;
+}

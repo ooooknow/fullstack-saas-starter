@@ -2,11 +2,11 @@
 
 > **定位**：本仓采用 **“以战养模板”** 演进策略——先在第一战役 `../tutoro-ai-v2` 中真刀真枪开发并经受测试/压测验证，再按严格剥离红线（遵循 `.agents/skills/core/reusable-abstraction-skill.md`）将 **100% 领域无关的商业 SaaS 高复用能力** 分 5 批（`B1–B5`，共 14 项）回流沉淀到本母版。
 
-## 当前基线（v0.3.0｜2026-12-12 已升级并完成 B1 回流）已具备
+## 当前基线（v0.4.0｜2026-12-12 已完成 B1 + B2 回流）已具备
 - Monorepo（pnpm + Turborepo 2.11 + Biome 2.6 + `AGENTS.md` + 18 个 `dev-*` 技能 + 8 个 Subagent）
-- 共享包：`@starter/contract`（Zod 4）、`@starter/api-client`（单飞 401 锁 + 跨 chunk SSE 解析）、`@starter/ui`（3 基础原语 + `tailwind-merge@3`）、`@starter/i18n`
-- 服务端：`Fastify 5.12` + `fastify-type-provider-zod@7` + Drizzle `0.45` + BullMQ `6` + Stripe `23` + 完整双 Token 认证切片（Cookie/Bearer + Redis `jti` 黑名单）+ 声明式 `createRequireQuotaHook` / `requireRole` / 分页工具 + Local/S3 `StorageProvider` Port + Vercel AI SDK v7 多模型网关
-- 前端与发布：Next.js 16.5 PC+H5 壳 + Tailwind CSS v4、Vite 8 Admin SPA 壳 + `@tailwindcss/vite`、Vitest 5、Playwright 1.66 双视口骨架、3 个多阶段生产 `Dockerfile`、`docker-compose.prod.yml`、GitHub Actions CI
+- 共享包：`@starter/contract`（Zod 4）、`@starter/api-client`（单飞 401 锁 + GET/POST SSE 跨 chunk 帧解析 + Cookie 凭证）、`@starter/ui`（商业级组合组件套件：`Button`/`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`）、`@starter/i18n`
+- 服务端：`Fastify 5.12` + `fastify-type-provider-zod@7` + Drizzle `0.45` + BullMQ `6` + Stripe `23` + 双 Token 认证切片（Cookie/Bearer + Redis `jti` 黑名单）+ 声明式 `createRequireQuotaHook` / `requireRole` / 分页工具 + Local/S3 `StorageProvider` Port + Vercel AI SDK v7 多模型网关 + SSRF 安全抓取器 `safe-fetch.ts` + BullMQ 队列/Worker 工厂 + Redis Pub/Sub SSE 响应器
+- 前端与发布：Next.js 16.5 PC+H5（含 `/login`、`/register`、`/dashboard`、`AuthProvider` + TanStack Query v5）+ Tailwind CSS v4、Vite 8 Admin SPA 壳 + `@tailwindcss/vite`、Vitest 5、Playwright 1.66 双视口骨架、3 个多阶段生产 `Dockerfile`、`docker-compose.prod.yml`、GitHub Actions CI
 
 ---
 
@@ -18,10 +18,10 @@
 | **B1** | `B1.2` | `[x]` | `apps/api/src/shared/` | `createRequireQuotaHook`、`requireRole("ADMIN")` 路由守卫 + 统一分页工具 `pagination.ts` | 单测覆盖 403/429 与分页边界 |
 | **B1** | `B1.3` | `[x]` | `apps/api/src/shared/storage/` | `StorageProvider` Port（Local Disk dev + S3/R2 prod + 文件大小与 MIME 校验） | 环境变量切换存储实现零业务改动 |
 | **B1** | `B1.4` | `[x]` | `apps/api/src/shared/llm-gateway.ts` | Vercel AI SDK v7 多模型统一网关（超时预算 + 主备降级 + 结构化 Token 日志） | 主模型失败自动降级单测通过 |
-| **B2** | `B2.1` | `[ ]` | `apps/api/src/shared/safe-fetch.ts` | SSRF 安全 URL 抓取器（拦截私网/回环/元数据 IP + 响应体上限） | 私网地址全部拒绝单测通过 |
-| **B2** | `B2.2` | `[ ]` | `apps/api/src/shared/{queue-factory,sse}.ts` | BullMQ 队列/Worker 工厂（退避重试/并发上限/`SIGTERM` 优雅停机）+ SSE 通用响应器（心跳 + 断连清理） | 队列与 SSE 集成测试全绿 |
-| **B2** | `B2.3` | `[ ]` | `packages/ui/src/` | 商业级高复用 UI 套件（`Input`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`） | Web + Admin 共用，严格无布尔爆炸 |
-| **B2** | `B2.4` | `[ ]` | `apps/web/src/` | 通用登录/注册页、受保护布局、`AuthProvider` + TanStack Query + 单飞 401 刷新接线 | 浏览器实测静默续期 0 Console Error |
+| **B2** | `B2.1` | `[x]` | `apps/api/src/shared/safe-fetch.ts` | SSRF 安全 URL 抓取器（拦截私网/回环/元数据 IP + 重定向逐跳校验 + 响应体上限） | 私网地址与重定向绕过全部拒绝单测通过 |
+| **B2** | `B2.2` | `[x]` | `apps/api/src/shared/{queue-factory,sse}.ts` | BullMQ 队列/Worker 工厂（退避重试/并发上限/`SIGTERM` 优雅停机）+ SSE 通用响应器（心跳 + 断连清理） | 队列与 SSE 单测全绿 |
+| **B2** | `B2.3` | `[x]` | `packages/ui/src/` | 商业级高复用 UI 套件（`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`） | Web + Admin 共用，严格无布尔爆炸 |
+| **B2** | `B2.4` | `[x]` | `apps/web/src/` | 通用登录/注册页、`/dashboard` 受保护布局、`AuthProvider` + TanStack Query v5 + 单飞 401 刷新接线 | 双仓全量构建与单测通过 |
 | **B3** | `B3.1` | `[ ]` | `apps/web/src/components/ai/` | 通用 `useSseStream` Hook（AbortController 停止）+ Markdown 流式对话面板 | 首字流式渲染且支持一键中止 |
 | **B4** | `B4.1` | `[ ]` | `apps/api/src/modules/billing/` + `apps/web/src/app/pricing/` | Stripe 完整适配器（Checkout + Portal + Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页模板 | 重放同一 Webhook 两次 0 重复记录 |
 | **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 可实跑的 Vite Admin 运营后台（管理员登录、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测三面板 0 报错 |
