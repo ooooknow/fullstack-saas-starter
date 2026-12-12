@@ -15,7 +15,8 @@
     "fullstack"
   ],
   "enhancements": [
-    "i18n"
+    "i18n",
+    "theme"
   ],
   "plugins": []
 }

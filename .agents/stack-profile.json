@@ -18,10 +18,15 @@
     "fullstack"
   ],
   "enhancements": [
-    "i18n"
+    "i18n",
+    "theme"
   ],
   "plugins": [],
   "i18n": {
+    "enabled": true,
+    "strict": false
+  },
+  "theme": {
     "enabled": true,
     "strict": false
   },

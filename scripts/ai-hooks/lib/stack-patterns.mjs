@@ -45,6 +45,11 @@ export function loadStackPatterns(root) {
     ? Boolean(i18nRaw.enabled)
     : enhancements.has('i18n');
 
+  const themeRaw = profile.theme && typeof profile.theme === 'object' ? profile.theme : null;
+  const themeEnabled = themeRaw?.enabled !== undefined
+    ? Boolean(themeRaw.enabled)
+    : enhancements.has('theme');
+
   const out = {
     flavors,
     enhancements,
@@ -60,6 +65,14 @@ export function loadStackPatterns(root) {
       ignorePaths: [
         '/i18n/', '/locales/', '/messages/', '.test.', '.spec.', '.stories.',
         ...(Array.isArray(i18nRaw?.ignorePaths) ? i18nRaw.ignorePaths : []),
+      ],
+    },
+    theme: {
+      enabled: themeEnabled,
+      strict: Boolean(themeRaw?.strict),
+      ignorePaths: [
+        '/tokens', '/theme/', '.test.', '.spec.', '.stories.',
+        ...(Array.isArray(themeRaw?.ignorePaths) ? themeRaw.ignorePaths : []),
       ],
     },
   };

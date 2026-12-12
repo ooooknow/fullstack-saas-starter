@@ -28,3 +28,4 @@
 - `apps/admin/` 为纯 Vite React SPA，严禁使用 Next.js 专属 API 或 `'use client'` 指令。
 - 所有外发 LLM 调用统一走服务端网关封装，带 `AbortSignal` 取消传播与脱敏结构化日志。
 - **多语言零硬编码（已启用 `i18n` 增强）**：`apps/web/` 与 `apps/admin/` 所有用户可见文案、按钮、Toast、表单校验提示及 `aria-label` 必须走 `packages/i18n/`（遵守 `.agents/skills/i18n-governance/SKILL.md`）；`packages/ui/` 通用组件严禁写死单一语言默认提示，须支持 `labels` props 覆盖。
+- **语义主题零散色（已启用 `theme` 增强）**：所有界面颜色统一在 `packages/ui/src/tokens.css` 定义 `:root` / `.dark` 变量并映射 Tailwind v4 语义 Token（遵守 `.agents/skills/theme-governance/SKILL.md`）；`packages/ui/`、`apps/web/`、`apps/admin/` 严禁硬编码 `bg-white` / `slate-*` / `gray-*` / `#hex`。

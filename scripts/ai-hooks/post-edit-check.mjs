@@ -71,6 +71,36 @@ function escapeRe(s) {
 const I18N_UI_EXT_RE = /\.(tsx|jsx|vue|nvue)$/;
 const I18N_JSX_TEXT_RE = />[^<>{}\n]*[\u4e00-\u9fff]+[^<>{}\n]*</;
 const I18N_ATTR_RE = /\b(?:label|title|placeholder|aria-label|alt|description|emptyTitle|emptyDescription|confirmLabel|cancelLabel|hint)\s*=\s*(?:"[^"\n]*[\u4e00-\u9fff]+[^"\n]*"|'[^'\n]*[\u4e00-\u9fff]+[^'\n]*')/;
+const THEME_RAW_COLOR_RE = /\b(?:bg|text|border|ring|divide)-(?:white|black|(?:slate|gray|zinc|neutral|stone)-\d{2,3})\b|(?:className|style)\s*=.*#[0-9a-fA-F]{3,8}\b/;
+
+function findHardcodedThemeHits(content) {
+  const hits = [];
+  let inBlockComment = false;
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (/theme-ignore/.test(raw)) continue;
+    let line = raw;
+    if (inBlockComment) {
+      const end = line.indexOf('*/');
+      if (end === -1) continue;
+      line = line.slice(end + 2);
+      inBlockComment = false;
+    }
+    line = line.replace(/\/\*[\s\S]*?\*\//g, '');
+    const blockStart = line.indexOf('/*');
+    if (blockStart !== -1) {
+      line = line.slice(0, blockStart);
+      inBlockComment = true;
+    }
+    line = line.replace(/(^|[^:])\/\/.*$/, '$1');
+    const m = line.match(THEME_RAW_COLOR_RE);
+    if (m) {
+      hits.push({ line: i + 1, snippet: m[0].trim().slice(0, 40) });
+    }
+  }
+  return hits;
+}
 
 function findHardcodedI18nHits(content) {
   const hits = [];
@@ -271,6 +301,27 @@ function main() {
           msg: `[i18n] ${n}：检测到硬编码可见文案 ${sample}${extra}，请迁移至 i18n 词典（极少数专有名词可加 // i18n-ignore）`,
         };
         if (patterns.i18n.strict) blocks.push(entry);
+        else warnings.push(entry);
+      }
+    }
+
+    if (
+      patterns.theme?.enabled &&
+      I18N_UI_EXT_RE.test(n) &&
+      !patterns.theme.ignorePaths.some(p => `/${n}`.includes(p))
+    ) {
+      const themeHits = findHardcodedThemeHits(content);
+      if (themeHits.length > 0) {
+        const sample = themeHits.slice(0, 3).map(h => `L${h.line}(${h.snippet})`).join(', ');
+        const extra = themeHits.length > 3 ? ` 等共 ${themeHits.length} 处` : '';
+        const entry = {
+          level: patterns.theme.strict ? 'block' : 'warning',
+          rule: 'theme-hardcoded-color',
+          file: n,
+          detail: `L${themeHits[0].line}`,
+          msg: `[theme] ${n}：检测到硬编码原始色类/散色 ${sample}${extra}，请改用语义 Design Token（特例可加 // theme-ignore）`,
+        };
+        if (patterns.theme.strict) blocks.push(entry);
         else warnings.push(entry);
       }
     }

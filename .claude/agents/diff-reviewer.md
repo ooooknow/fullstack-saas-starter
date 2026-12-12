@@ -10,7 +10,7 @@ color: red
 
 1. **六维通用审计**（对齐 `.agents/skills/dev-review/SKILL.md` 与 `.agents/skills/stability-security/SKILL.md`）：`Security` / `Correctness` / `Contract` / `Performance & Resilience` / `Maintainability` / `Testing`，分级标注 `[CRITICAL]` / `[MAJOR]` / `[MINOR]`。
 2. **按 `.agents/stack-profile.json` 专项加查**：
-   - **前端栈**：滥用副作用算派生状态、客户端边界上浮、串行请求瀑布流、流式连接未清理、缺异步四态；若 `.agents/stack-profile.json` 启用了 `i18n` 增强/开关，加查硬编码可见文案未走词典与共享 UI 组件写死单一语言默认值（记 `[MAJOR]`）。
+   - **前端栈**：滥用副作用算派生状态、客户端边界上浮、串行请求瀑布流、流式连接未清理、缺异步四态；若 `.agents/stack-profile.json` 启用了 `i18n` 或 `theme` 增强开关，分别加查硬编码可见文案未走词典、共享 UI 写死单一语言默认值，以及硬编码原始黑白灰/十六进制散色未消费语义 Token（均记 `[MAJOR]`）。
    - **后端栈**：主线程/事件循环同步阻塞、事务内调慢速外部 RPC/LLM、N+1 查库、无锁并发改余额/配额、缺少租户/用户行级过滤（IDOR）。
    - **数据与缓存**：破坏性 DDL 未走 Expand-Contract 或未豁免、多步非原子缓存操作、缺复合索引、手改生成物。
    - **AI 与评测链路（若涉及）**：自动生成 SQL 缺少只读 AST 校验与租户/行数上限、Agent 状态图缺少递归或超时预算、改动检索/Prompt/路由后缺少评测集回归证据。

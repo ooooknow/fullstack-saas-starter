@@ -40,6 +40,7 @@
 - **fullstack / `fullstack-streaming-ai-skill`**：`.agents/skills/fullstack-streaming-ai-skill/SKILL.md` — Use when building fullstack AI chat, Generative UI cards, Server…
 - **fullstack / `fullstack-testing-skill`**：`.agents/skills/fullstack-testing-skill/SKILL.md` — TypeScript 全栈 Monorepo（Fastify 5 + Drizzle + Next.js 16 + Vite A…
 - **enhancement:i18n / `i18n-governance`**：`.agents/skills/i18n-governance/SKILL.md` — 多语言与国际化文案治理规范（仅启用 i18n 增强的项目生效）
+- **enhancement:theme / `theme-governance`**：`.agents/skills/theme-governance/SKILL.md` — 颜色主题、语义 Design Tokens 与明暗模式治理规范（仅启用 theme 增强的项目生效）
 <!-- STACK_SKILLS_END -->
 
 ## 4. 全局执行铁律
