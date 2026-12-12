@@ -22,11 +22,11 @@
 | **B2** | `B2.2` | `[x]` | `apps/api/src/shared/{queue-factory,sse}.ts` | BullMQ 队列/Worker 工厂（退避重试/并发上限/`SIGTERM` 优雅停机）+ SSE 通用响应器（心跳 + 断连清理） | 队列与 SSE 单测全绿 |
 | **B2** | `B2.3` | `[x]` | `packages/ui/src/` | 商业级高复用 UI 套件（`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`） | Web + Admin 共用，严格无布尔爆炸 |
 | **B2** | `B2.4` | `[x]` | `apps/web/src/` | 通用登录/注册页、`/dashboard` 受保护布局、`AuthProvider` + TanStack Query v5 + 单飞 401 刷新接线 | 双仓全量构建与单测通过 |
-| **B3** | `B3.1` | `[ ]` | `apps/web/src/components/ai/` | 通用 `useSseStream` Hook（AbortController 停止）+ Markdown 流式对话面板 | 首字流式渲染且支持一键中止 |
-| **B4** | `B4.1` | `[ ]` | `apps/api/src/modules/billing/` + `apps/web/src/app/pricing/` | Stripe 完整适配器（Checkout + Portal + Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页模板 | 重放同一 Webhook 两次 0 重复记录 |
-| **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 可实跑的 Vite Admin 运营后台（管理员登录、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测三面板 0 报错 |
+| **B3** | `B3.1` | `[ ]` | `apps/api/src/shared/` + `apps/web/src/components/ai/` | 后端通用流式对话 SSE 响应器（含断连 `AbortController` 止损）+ 前端 `useSseStream` Hook + Markdown 流式对话面板 | 首字流式渲染且支持一键中止与服务端止损 |
+| **B4** | `B4.1` | `[ ]` | `apps/api/src/shared/` + `apps/api/src/modules/billing/` + `apps/web/src/app/pricing/` | Redis IP 限流中间件（防登录爆破）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页模板 | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录 |
+| **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 可实跑的 Vite 8 Admin 运营后台（复用 `@starter/ui`：管理员登录、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测三面板 0 报错 |
 | **B5** | `B5.1` | `[ ]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（`storageState` 登录态复用）+ `bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口全绿 |
-| **B5** | `B5.2` | `[ ]` | `infra/` | 生产 Docker 镜像实测构建优化与健康检查回流 | `docker compose prod build` 一次通过 |
+| **B5** | `B5.2` | `[ ]` | `infra/` | 生产 Docker 镜像实测构建优化（含 `NEXT_PUBLIC_API_URL` build arg 与健康检查）回流 | `docker compose prod build` 一次通过 |
 | **B5** | `B5.3` | `[ ]` | 仓库发布 | 更新文档与能力矩阵，打 `v1.0.0` 正式商业母版 Tag | 10 分钟克隆启动任意新副业 SaaS |
 
 ---

@@ -6,6 +6,8 @@ RUN corepack enable && corepack prepare pnpm@11.20.0 --activate
 WORKDIR /app
 
 FROM base AS build
+ARG NEXT_PUBLIC_API_URL=http://localhost:4100
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY packages ./packages
 COPY apps/web ./apps/web

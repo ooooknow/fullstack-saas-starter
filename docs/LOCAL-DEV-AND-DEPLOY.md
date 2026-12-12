@@ -33,10 +33,12 @@ pnpm build        # 编译共享包与三端产物
 pnpm dev
 
 # 或分终端按需启动
-pnpm dev:api      # Fastify 5 API → http://127.0.0.1:4100 （Scalar 文档：/docs）
-pnpm dev:web      # Next.js 15 PC+H5 → http://localhost:3100
-pnpm dev:admin    # Vite 6 Admin SPA → http://localhost:3101
+pnpm dev:api      # Fastify 5 API → http://localhost:4100 （Scalar 文档：/docs）
+pnpm dev:web      # Next.js 16 + Tailwind 4 PC+H5 → http://localhost:3100
+pnpm dev:admin    # Vite 8 Admin SPA → http://localhost:3101
 ```
+
+> 浏览器本地联调请统一使用 `http://localhost:4100`（与 `localhost:3100` / `localhost:3101` 同站），确保 `HttpOnly; SameSite=Lax` Cookie 跨刷新持续生效。
 
 ---
 
