@@ -60,4 +60,35 @@ describe("B2.2 Starter SSE responder", () => {
 
     await app.close();
   });
+
+  it("closes cleanly when resource reaches terminal state during subscribe race window", async () => {
+    const app = Fastify();
+    const subscriber = new FakeSubscriber();
+
+    app.get("/sse-race", async (request, reply) => {
+      await streamRedisChannelAsSse({
+        request,
+        reply,
+        channel: "starter:job:race",
+        allowedOrigins: ["http://localhost:3100"],
+        createSubscriber: () => subscriber,
+        heartbeatMs: 60_000,
+        initialEvent: { event: "progress", data: { status: "PROCESSING", progress: 25 } },
+        checkTerminalAfterSubscribe: async () => ({
+          event: "done",
+          data: { status: "READY", progress: 100, terminal: true },
+        }),
+      });
+    });
+
+    const res = await app.inject({ method: "GET", url: "/sse-race" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('"progress":25');
+    expect(res.body).toContain("event: done");
+    expect(res.body).toContain('"status":"READY"');
+    expect(subscriber.unsubscribed).toEqual(["starter:job:race"]);
+    expect(subscriber.quitCount).toBe(1);
+
+    await app.close();
+  });
 });

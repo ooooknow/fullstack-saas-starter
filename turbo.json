@@ -1,6 +1,14 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "globalPassThroughEnv": ["E2E_API_URL", "E2E_WEB_URL", "E2E_ADMIN_URL"],
+  "globalPassThroughEnv": [
+    "E2E_API_URL",
+    "E2E_WEB_URL",
+    "E2E_ADMIN_URL",
+    "TEST_PRO_EMAIL",
+    "TEST_PRO_PASSWORD",
+    "TEST_ADMIN_EMAIL",
+    "TEST_ADMIN_PASSWORD"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

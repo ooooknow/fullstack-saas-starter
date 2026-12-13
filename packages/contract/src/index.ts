@@ -20,6 +20,15 @@ export const HealthResponseSchema = z.object({
   timestamp: z.string(),
 });
 
+export const ReadinessResponseSchema = z.object({
+  status: z.enum(["ready", "degraded"]),
+  checks: z.object({
+    database: z.enum(["ok", "down"]),
+    redis: z.enum(["ok", "down"]),
+  }),
+  timestamp: z.string(),
+});
+
 export const PaginationQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
@@ -102,6 +111,7 @@ export type UserRole = z.infer<typeof UserRoleSchema>;
 export type ApiError = z.infer<typeof ApiErrorSchema>;
 export type OkResponse = z.infer<typeof OkResponseSchema>;
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+export type ReadinessResponse = z.infer<typeof ReadinessResponseSchema>;
 export type PaginationQuery = z.infer<typeof PaginationQuerySchema>;
 export type PaginationMeta = z.infer<typeof PaginationMetaSchema>;
 export type UserProfile = z.infer<typeof UserProfileSchema>;

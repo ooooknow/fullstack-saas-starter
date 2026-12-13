@@ -174,7 +174,11 @@ export class AuthService {
 
   async refresh(refreshToken: string): Promise<AuthSession> {
     const claims = await this.tokenService.verifyRefresh(refreshToken);
-    if (await this.blacklist.isRevoked(claims.jti)) {
+    const claimed = await this.blacklist.claimOnce(
+      claims.jti,
+      this.tokenService.remainingTtlSeconds(claims),
+    );
+    if (!claimed) {
       throw new AppError(401, "TOKEN_REVOKED", "Refresh token has already been revoked");
     }
 
@@ -182,8 +186,6 @@ export class AuthService {
     if (!user) {
       throw new AppError(401, "USER_NOT_FOUND", "User account no longer exists");
     }
-
-    await this.blacklist.revoke(claims.jti, this.tokenService.remainingTtlSeconds(claims));
 
     const pair = await this.tokenService.issuePair({
       userId: user.id,

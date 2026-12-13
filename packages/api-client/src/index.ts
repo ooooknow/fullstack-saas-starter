@@ -86,40 +86,46 @@ export function createApiClient(config: ApiClientConfig) {
       headers,
     });
 
-    if (res.status === 401 && !skipAuthRefresh && config.refreshAccessToken) {
+    let response = res;
+    if (response.status === 401 && !skipAuthRefresh && config.refreshAccessToken) {
       const nextToken = await refreshSingleFlight();
       if (nextToken) {
         headers.set("Authorization", `Bearer ${nextToken}`);
-        const retried = await fetchFn(url, {
+        response = await fetchFn(url, {
           credentials: fetchInit.credentials ?? defaultCredentials,
           ...fetchInit,
           headers,
         });
-        if (retried.ok) {
-          if (retried.status === 204) return undefined as T;
-          return (await retried.json()) as T;
+        if (response.ok) {
+          if (response.status === 204) return undefined as T;
+          return (await response.json()) as T;
         }
+        // 仅当刷新后重试仍然 401 才触发未登录回调；403/429 等业务错误绝不误踢登出
+        if (response.status === 401) {
+          config.onUnauthorized?.();
+        }
+      } else {
+        config.onUnauthorized?.();
       }
-      config.onUnauthorized?.();
     }
 
-    if (!res.ok) {
+    if (!response.ok) {
       let errPayload: Partial<ApiError> = {};
       try {
-        errPayload = (await res.json()) as Partial<ApiError>;
+        errPayload = (await response.json()) as Partial<ApiError>;
       } catch {
         // non-json error response
       }
       throw new HttpRequestError(
-        res.status,
-        errPayload.code ?? `HTTP_${res.status}`,
-        errPayload.message ?? res.statusText,
-        errPayload.requestId ?? res.headers.get("x-request-id") ?? undefined,
+        response.status,
+        errPayload.code ?? `HTTP_${response.status}`,
+        errPayload.message ?? response.statusText,
+        errPayload.requestId ?? response.headers.get("x-request-id") ?? undefined,
       );
     }
 
-    if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    if (response.status === 204) return undefined as T;
+    return (await response.json()) as T;
   }
 
   async function streamSse(
@@ -163,7 +169,18 @@ export function createApiClient(config: ApiClientConfig) {
     }
 
     if (!res.ok || !res.body) {
-      throw new HttpRequestError(res.status, `SSE_${res.status}`, res.statusText);
+      let errPayload: Partial<ApiError> = {};
+      try {
+        errPayload = (await res.json()) as Partial<ApiError>;
+      } catch {
+        // non-json error response
+      }
+      throw new HttpRequestError(
+        res.status,
+        errPayload.code ?? `SSE_${res.status}`,
+        errPayload.message ?? res.statusText,
+        errPayload.requestId ?? res.headers.get("x-request-id") ?? undefined,
+      );
     }
 
     const reader = res.body.getReader();

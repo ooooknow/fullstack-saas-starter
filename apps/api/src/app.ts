@@ -12,7 +12,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { type AppEnv, loadEnv } from "./config/env.js";
+import { type AppEnv, loadEnv, parseTrustProxy } from "./config/env.js";
 import type { AppDatabase } from "./db/client.js";
 import { createAuthenticateHook } from "./modules/auth/auth.guard.js";
 import { registerAuthRoutes } from "./modules/auth/auth.route.js";
@@ -27,7 +27,7 @@ import {
   InMemoryTokenBlacklistStore,
   type TokenBlacklistStore,
 } from "./modules/auth/token-blacklist.js";
-import { registerHealthRoutes } from "./modules/health/health.route.js";
+import { type ReadinessProbe, registerHealthRoutes } from "./modules/health/health.route.js";
 import { registerQuotaRoutes } from "./modules/quota/quota.route.js";
 import { AppError } from "./shared/errors.js";
 import {
@@ -46,6 +46,7 @@ export interface BuildAppOptions {
   redis?: RedisEvalLike;
   tokenBlacklist?: TokenBlacklistStore;
   quotaPolicies?: readonly QuotaPolicy[];
+  readinessProbe?: ReadinessProbe;
 }
 
 /**
@@ -55,6 +56,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const env = options.env ?? loadEnv();
   const app = Fastify({
     logger: env.NODE_ENV !== "test",
+    trustProxy: parseTrustProxy(env.TRUST_PROXY),
     genReqId: (req) => (req.headers["x-request-id"] as string | undefined) ?? crypto.randomUUID(),
   }).withTypeProvider<ZodTypeProvider>();
 
@@ -151,7 +153,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     });
   });
 
-  registerHealthRoutes(app, options.serviceName ?? "fullstack-saas-starter-api");
+  registerHealthRoutes(
+    app,
+    options.serviceName ?? "fullstack-saas-starter-api",
+    options.readinessProbe,
+  );
 
   const tokenService = new JwtTokenService(env);
   const tokenBlacklist = options.tokenBlacklist ?? new InMemoryTokenBlacklistStore();

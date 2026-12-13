@@ -1,11 +1,12 @@
 import "dotenv/config";
 import { Redis } from "ioredis";
 import { buildApp } from "./app.js";
-import { loadEnv } from "./config/env.js";
+import { assertProductionSafety, loadEnv } from "./config/env.js";
 import { createDatabase } from "./db/client.js";
 import { RedisTokenBlacklistStore } from "./modules/auth/token-blacklist.js";
 
 const env = loadEnv();
+assertProductionSafety(env);
 const { db, pool } = createDatabase(env.DATABASE_URL);
 const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 const tokenBlacklist = new RedisTokenBlacklistStore(redis);
@@ -15,6 +16,13 @@ const app = await buildApp({
   db,
   redis,
   tokenBlacklist,
+  readinessProbe: {
+    checkDatabase: async () => {
+      await pool.query("SELECT 1");
+      return true;
+    },
+    checkRedis: async () => (await redis.ping()) === "PONG",
+  },
 });
 
 async function shutdown(signal: string) {

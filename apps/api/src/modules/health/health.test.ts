@@ -33,6 +33,32 @@ describe("@starter/api vertical-slice baseline", () => {
     await app.close();
   });
 
+  it("GET /api/v1/health/ready returns 200 when PG+Redis ok and 503 when degraded", async () => {
+    const readyApp = await buildApp({
+      env: loadEnv({ NODE_ENV: "test" }),
+      readinessProbe: { checkDatabase: async () => true, checkRedis: async () => true },
+    });
+    const okRes = await readyApp.inject({ method: "GET", url: "/api/v1/health/ready" });
+    expect(okRes.statusCode).toBe(200);
+    expect(okRes.json()).toMatchObject({
+      status: "ready",
+      checks: { database: "ok", redis: "ok" },
+    });
+    await readyApp.close();
+
+    const downApp = await buildApp({
+      env: loadEnv({ NODE_ENV: "test" }),
+      readinessProbe: { checkDatabase: async () => true, checkRedis: async () => false },
+    });
+    const downRes = await downApp.inject({ method: "GET", url: "/api/v1/health/ready" });
+    expect(downRes.statusCode).toBe(503);
+    expect(downRes.json()).toMatchObject({
+      status: "degraded",
+      checks: { database: "ok", redis: "down" },
+    });
+    await downApp.close();
+  });
+
   it("hides /docs in production and rate-limits public auth endpoints", async () => {
     const app = await buildApp({
       env: loadEnv({ NODE_ENV: "production", AUTH_RATE_LIMIT_MAX: "2" }),

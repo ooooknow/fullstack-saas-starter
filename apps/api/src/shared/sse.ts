@@ -23,6 +23,31 @@ export function formatSseFrame(event: string, data: unknown): string {
 }
 
 /**
+ * 直连 LLM 流（chat / structured stream）的 SSE 响应启动器：hijack 原始响应并写入标准零缓冲头。
+ */
+export function startSseResponse(params: {
+  request: FastifyRequest;
+  reply: FastifyReply;
+  allowedOrigins: readonly string[];
+}): void {
+  const origin = params.request.headers.origin;
+  const headers: Record<string, string> = {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+    "x-request-id": params.request.id,
+  };
+  if (typeof origin === "string" && params.allowedOrigins.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Credentials"] = "true";
+    headers.Vary = "Origin";
+  }
+  params.reply.hijack();
+  params.reply.raw.writeHead(200, headers);
+}
+
+/**
  * 通用 Redis Pub/Sub -> HTTP SSE 响应器：
  * - 若资源已处于终态（initialTerminalEvent），立即吐终态帧并关闭响应；
  * - 实时转发 Redis 频道事件，内置 15s 心跳保活（`: ping`）；
@@ -36,6 +61,8 @@ export async function streamRedisChannelAsSse(params: {
   createSubscriber: () => PubSubSubscriberLike;
   initialEvent?: SseEventMessage;
   initialTerminalEvent?: SseEventMessage;
+  /** 订阅完成后复检 DB 终态，消除先查 DB 再 subscribe 之间的竞态窗口 */
+  checkTerminalAfterSubscribe?: () => Promise<SseEventMessage | undefined>;
   isTerminalPayload?: (rawMessage: string) => boolean;
   heartbeatMs?: number;
 }): Promise<void> {
@@ -120,6 +147,13 @@ export async function streamRedisChannelAsSse(params: {
   subscriber.on("message", onMessage);
   try {
     await subscriber.subscribe(params.channel);
+    if (!closed && params.checkTerminalAfterSubscribe) {
+      const terminalAfterSub = await params.checkTerminalAfterSubscribe();
+      if (terminalAfterSub && !closed) {
+        params.reply.raw.write(formatSseFrame(terminalAfterSub.event, terminalAfterSub.data));
+        await cleanup(true);
+      }
+    }
   } catch (error) {
     params.reply.raw.write(
       formatSseFrame("error", {

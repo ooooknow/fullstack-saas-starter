@@ -24,11 +24,10 @@
  * 默认形态：contract 指向 md，enumKey 为捕获值列表的正则（捕获组 1）。
  */
 import { readFileSync, existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const ROOT = process.cwd();
 
 function arg(name, fallback = null) {
   const i = process.argv.indexOf(name);

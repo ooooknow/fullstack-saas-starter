@@ -22,16 +22,16 @@
 | **B2** | `B2.2` | `[x]` | `apps/api/src/shared/{queue-factory,sse}.ts` | BullMQ 队列/Worker 工厂（退避重试/并发上限/`SIGTERM` 优雅停机）+ SSE 通用响应器（心跳 + 断连清理） | 队列与 SSE 单测全绿 |
 | **B2** | `B2.3` | `[x]` | `packages/ui/src/` | 商业级高复用 UI 套件（`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`） | Web + Admin 共用，严格无布尔爆炸 |
 | **B2** | `B2.4` | `[x]` | `apps/web/src/` | 通用登录/注册页、`/dashboard` 受保护布局、`AuthProvider` + TanStack Query v5 + 单飞 401 刷新接线 | 双仓全量构建与单测通过 |
-| **B3** | `B3.1` | `[ ]` | `apps/api/src/shared/` + `apps/web/src/components/ai/` | 后端通用流式对话 SSE 响应器（含断连 `AbortController` 止损）+ 前端 `useSseStream` Hook + Markdown 流式对话面板 | 首字流式渲染且支持一键中止与服务端止损 |
+| **B3** | `B3.1` | `🟡` | `apps/api/src/shared/` + `apps/web/src/hooks/` | 后端通用流式 SSE 启动器（`startSseResponse`）+ 订阅防竞态（`checkTerminalAfterSubscribe`）+ 前端 `useSseStream` Hook（已同步；通用 Markdown 对话面板按需接入） | 首字流式渲染且支持一键中止与服务端止损 |
 | **B3** | `B3.2` | `[x]` | `packages/ui/src/` + `apps/web/src/` | 用户端通用 UI 框架升级：Tailwind v4 统一 Design Tokens + `lucide-react` 图标体系 + 可折叠侧边栏 `AppSidebarLayout` + `ProgressBar` + `/dashboard` 壳升级（配额进度条 + 用户菜单 + 升级 Pro 入口） | PC & H5 双视口无溢出；Web 与 Admin 共享同一套 Token 与侧边栏 |
-| **B4** | `B4.1` | `[ ]` | `apps/api/src/shared/` + `apps/api/src/modules/billing/` + `apps/web/src/app/{pricing,profile}/` | Redis IP 限流中间件（防登录爆破）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` 定价页 + `UpgradeModal` + `/profile` 账单管理页模板 | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录；双视口通过 |
+| **B4** | `B4.1` | `🟡` | `apps/api/src/shared/ip-rate-limiter.ts` + `modules/billing/` + `apps/web/` | Redis Lua 原子 IP 限流中间件（已同步）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` & `/profile` 模板（待业务层按需补齐） | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录；双视口通过 |
 | **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 完整可实跑的 Vite 8 Admin 全栈运营后台框架（复用 `@starter/ui`：管理员登录、KPI 概览、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测 4 视图 0 报错 |
 | **B4** | `B4.3` | `[ ]` | `apps/web/src/app/page.tsx` + `components/landing/` | 高转化通用 SaaS 官网 Landing 模板（顶栏导航 / Hero / 核心能力展示 / 信任背书 / 用户口碑 / 定价 CTA / 页脚，100% 领域无关） | PC & H5 双视口视觉走查通过、0 业务耦合 |
-| **B4** | `B4.4` | `[ ]` | `apps/api/src/` | 生产安全加固基线（`trustProxy` 真实 IP + `@fastify/helmet` + `COOKIE_DOMAIN` + 生产强密钥启动拒止 + 全局每日 LLM 预算熔断器） | 单测覆盖弱密钥拒止、预算熔断与安全响应头 |
-| **B5** | `B5.1` | `[ ]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（`storageState` 登录态复用）+ `bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口全绿 |
-| **B5** | `B5.2` | `[ ]` | `infra/` | 生产 Docker 镜像实测构建优化（含 `NEXT_PUBLIC_API_URL` build arg 与健康检查）回流 | `docker compose prod build` 一次通过 |
+| **B4** | `B4.4` | `[x]` | `apps/api/src/` | 生产安全加固基线（`trustProxy` 白名单校验 + `@fastify/helmet` + `COOKIE_DOMAIN` + 生产强密钥启动拒止 `assertProductionSafety` + 原子 Refresh 轮换 `claimOnce` + 全局每日 LLM 预算熔断器 `llm-budget.ts`） | 单测覆盖弱密钥拒止、预算熔断与安全响应头 |
+| **B5** | `B5.1` | `[x]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（按槽位拆分 `storageState` 防原子刷新重放）+ Chromium `mobile-h5` 仿真 + `smoke.spec.ts` 匿名探针守卫 + `scripts/bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口与压测模板就位 |
+| **B5** | `B5.2` | `[x]` | `infra/` | 生产 Docker 镜像与 CI 实测调优回流（`pnpm deploy --legacy`、`packages/contract` 打包、`/app/.uploads` 非 root 权限、`.dockerignore`、`/health/ready` 探针） | `docker compose prod build` 与非 root 规范对齐 |
 | **B5** | `B5.3` | `[ ]` | 仓库发布 | 更新文档与能力矩阵，打 `v1.0.0` 正式商业母版 Tag | 10 分钟克隆启动任意新副业 SaaS |
-| **B5** | `B5.4` | `[ ]` | `apps/api/src/db/` + `infra/` + `.github/` | 生产上线部署包：`drizzle-kit migrate` 版本化 SQL 迁移 + `/health/ready` 探活 + `Caddyfile` / `nginx.conf`（SSE 零缓冲）+ `scripts/backup-pg.sh` + CD 流水线模板 | 迁移、就绪探针与反代配置检验全绿，直接上线生产 |
+| **B5** | `B5.4` | `[x]` | `apps/api/src/db/` + `infra/` + `.github/` | 生产上线部署包：`db/migrate.ts` 版本化 SQL 迁移 + `/health/ready` 探活 + `Caddyfile` / `nginx.conf`（SSE 零缓冲）+ `scripts/backup-pg.sh` + `.github/workflows/deploy.yml` | 迁移、就绪探针与反代配置检验全绿，直接上线生产 |
 
 ---
 

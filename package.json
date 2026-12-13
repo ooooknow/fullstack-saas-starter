@@ -22,6 +22,7 @@
     "format": "biome check --write .",
     "db:push": "pnpm --filter @starter/api db:push",
     "db:generate": "pnpm --filter @starter/api db:generate",
+    "db:migrate": "pnpm --filter @starter/api db:migrate",
     "db:seed": "pnpm --filter @starter/api db:seed",
     "ai:setup-adapters": "node scripts/ai-hooks/setup-adapters.mjs",
     "check:adapters": "node scripts/ai-hooks/sync-adapters.mjs",
@@ -34,7 +35,6 @@
     "check:contract": "node scripts/contract-check.mjs --config scripts/contract-check.manifest.json",
     "sync:contract": "node scripts/contract-sync.mjs",
     "check:contract:sync": "node scripts/contract-sync.mjs --check",
-    "type-check": "tsc --noEmit",
     "check": "npm run check:adapters && npm run check:rules",
     "ai:doctor": "node scripts/ai-hooks/doctor.mjs"
   },

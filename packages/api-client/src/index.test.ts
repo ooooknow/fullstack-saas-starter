@@ -50,4 +50,65 @@ describe("@starter/api-client", () => {
     expect(refreshSpy).toHaveBeenCalledTimes(1);
     expect(results).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
   });
+
+  it("does not trigger onUnauthorized when retried request returns 403/429 and throws retried payload", async () => {
+    let token = "expired";
+    const onUnauthorized = vi.fn();
+    const refreshSpy = vi.fn(async () => {
+      token = "fresh_token";
+      return token;
+    });
+    const mockFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const auth = new Headers(init?.headers).get("Authorization");
+      if (auth === "Bearer expired") {
+        return new Response(JSON.stringify({ code: "UNAUTHORIZED", message: "expired" }), {
+          status: 401,
+        });
+      }
+      return new Response(
+        JSON.stringify({ code: "QUOTA_EXCEEDED", message: "Daily quota reached" }),
+        { status: 429 },
+      );
+    });
+
+    const client = createApiClient({
+      baseUrl: "http://127.0.0.1:4100",
+      getAccessToken: () => token,
+      refreshAccessToken: refreshSpy,
+      onUnauthorized,
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    await expect(client.request("/api/v1/protected")).rejects.toMatchObject({
+      status: 429,
+      code: "QUOTA_EXCEEDED",
+      message: "Daily quota reached",
+    });
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it("parses JSON error codes from non-OK streamSse responses", async () => {
+    const mockFetch = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ code: "RATE_LIMITED", message: "Slow down" }), {
+          status: 429,
+          headers: { "x-request-id": "req_sse_429" },
+        }),
+    );
+
+    const client = createApiClient({
+      baseUrl: "http://127.0.0.1:4100",
+      fetchImpl: mockFetch as unknown as typeof fetch,
+    });
+
+    await expect(
+      client.streamSse("/api/v1/stream", { prompt: "hi" }, { onFrame: vi.fn() }),
+    ).rejects.toMatchObject({
+      status: 429,
+      code: "RATE_LIMITED",
+      message: "Slow down",
+      requestId: "req_sse_429",
+    });
+  });
 });

@@ -17,7 +17,7 @@ const ROOT = process.cwd();
 const STALE_DAYS = 180;
 const PNPM_BUILTINS = new Set([
   'add', 'audit', 'dlx', 'exec', 'i', 'install', 'list', 'outdated',
-  'publish', 'remove', 'rm', 'run', 'store', 'update', 'why', '-r', '--filter',
+  'publish', 'remove', 'rm', 'run', 'store', 'update', 'why', '-r', '-C', '--dir', '--filter',
 ]);
 
 const TARGETS = [
