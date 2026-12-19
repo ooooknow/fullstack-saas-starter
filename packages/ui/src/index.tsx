@@ -1,4 +1,5 @@
 export * from "./feedback.js";
+export * from "./filter-bar.js";
 export * from "./form-actions.js";
 export * from "./image-preview.js";
 export * from "./navigation.js";
