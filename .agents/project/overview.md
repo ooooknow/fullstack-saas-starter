@@ -10,11 +10,11 @@
 
 | 模块 / 目录 | 技术栈与职责 | 端口 |
 | :--- | :--- | :---: |
-| `apps/api/` (`@starter/api`) | Node.js 22 + Fastify 5（垂直切片 `apps/api/src/modules/` + `apps/api/src/app.ts`）+ Drizzle ORM + BullMQ 6 + ioredis + Vercel AI SDK 7 + `jose` 双 Token | `4100` (`/docs`) |
-| `apps/web/` (`@starter/web`) | Next.js 16 (App Router) + React 19 + TanStack Query v5 + Tailwind CSS 4（PC 桌面 + H5 移动端响应式） | `3100` |
-| `apps/admin/` (`@starter/admin`) | Vite 8 + React 19 + Tailwind CSS 4 独立运营后台纯 SPA（零 SSR 耦合，禁止使用 `'use client'` 或 `next/*`） | `3101` |
-| `packages/contract/` | `@starter/contract`：Zod 4 Schema 单一事实源（驱动 Fastify 路由校验、OpenAPI 与多端类型） | — |
-| `packages/api-client/` | `@starter/api-client`：跨端 HTTP/SSE SDK（单飞 401 刷新锁 + 跨 chunk 安全 SSE 解析） | — |
+| `apps/api/` (`@app/api`) | Node.js 22 + Fastify 5（垂直切片 `apps/api/src/modules/` + `apps/api/src/app.ts`）+ Drizzle ORM + BullMQ 6 + ioredis + Vercel AI SDK 7 + `jose` 双 Token | `4100` (`/docs`) |
+| `apps/web/` (`@app/web`) | Next.js 16 (App Router) + React 19 + TanStack Query v5 + Tailwind CSS 4（PC 桌面 + H5 移动端响应式） | `3100` |
+| `apps/admin/` (`@app/admin`) | Vite 8 + React 19 + Tailwind CSS 4 独立运营后台纯 SPA（零 SSR 耦合，禁止使用 `'use client'` 或 `next/*`） | `3101` |
+| `packages/contract/` | `@app/contract`：Zod 4 Schema 单一事实源（驱动 Fastify 路由校验、OpenAPI 与多端类型） | — |
+| `packages/api-client/` | `@app/api-client`：跨端 HTTP/SSE SDK（单飞 401 刷新锁 + 跨 chunk 安全 SSE 解析） | — |
 | `packages/ui/` & `packages/i18n/` | Web / Admin 共享 UI 组件与中英词典 | — |
 | `infra/docker-compose.yml` | PostgreSQL 17 (`pgvector`, `5437`) + Redis 7 (`6382`)，端口完全隔离 | `5437` / `6382` |
 | `e2e/` | Playwright 确定性三端冒烟与双视口 E2E 测试 | — |

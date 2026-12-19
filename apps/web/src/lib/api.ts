@@ -1,5 +1,5 @@
-import { createApiClient, HttpRequestError } from "@starter/api-client";
-import type { AuthSession } from "@starter/contract";
+import { createApiClient, HttpRequestError } from "@app/api-client";
+import type { AuthSessionResponse } from "@app/contract";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:4100";
@@ -34,8 +34,8 @@ export const apiClient = createApiClient({
         inMemoryAccessToken = null;
         return null;
       }
-      const session = (await res.json()) as AuthSession;
-      inMemoryAccessToken = session.accessToken;
+      const session = (await res.json()) as AuthSessionResponse;
+      inMemoryAccessToken = session.tokens.accessToken;
       return inMemoryAccessToken;
     } catch {
       inMemoryAccessToken = null;

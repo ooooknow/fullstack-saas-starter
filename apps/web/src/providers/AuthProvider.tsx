@@ -1,13 +1,13 @@
 "use client";
 
 import type {
-  AuthSession,
+  AuthSessionResponse,
   LoginInput,
   MeResponse,
   RegisterInput,
   UserProfile,
-} from "@starter/contract";
-import { Skeleton } from "@starter/ui";
+} from "@app/contract";
+import { Skeleton } from "@app/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -71,12 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (input: LoginInput) => {
-      const session = await apiClient.request<AuthSession>("/api/v1/auth/login", {
+      const session = await apiClient.request<AuthSessionResponse>("/api/v1/auth/login", {
         method: "POST",
         body: JSON.stringify(input),
         skipAuthRefresh: true,
       });
-      setAccessToken(session.accessToken);
+      setAccessToken(session.tokens.accessToken);
       setUser(session.user);
       queryClient.clear();
       return session.user;
@@ -86,12 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (input: RegisterInput) => {
-      const session = await apiClient.request<AuthSession>("/api/v1/auth/register", {
+      const session = await apiClient.request<AuthSessionResponse>("/api/v1/auth/register", {
         method: "POST",
         body: JSON.stringify(input),
         skipAuthRefresh: true,
       });
-      setAccessToken(session.accessToken);
+      setAccessToken(session.tokens.accessToken);
       setUser(session.user);
       queryClient.clear();
       return session.user;

@@ -1,10 +1,15 @@
 "use client";
 
-import { ThemeProvider, ToastProvider } from "@starter/ui";
+import { ThemeProvider, ToastProvider } from "@app/ui";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { AuthProvider } from "./AuthProvider";
-import { LocaleProvider } from "./LocaleProvider";
+import { LocaleProvider, useI18n } from "./LocaleProvider";
+
+function LocalizedToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return <ToastProvider dismissLabel={t("common.dismissNotification")}>{children}</ToastProvider>;
+}
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
@@ -22,11 +27,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider storageKey="starter:theme">
+      <ThemeProvider storageKey="app:theme">
         <LocaleProvider>
-          <ToastProvider>
+          <LocalizedToastProvider>
             <AuthProvider>{children}</AuthProvider>
-          </ToastProvider>
+          </LocalizedToastProvider>
         </LocaleProvider>
       </ThemeProvider>
     </QueryClientProvider>

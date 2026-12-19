@@ -1,5 +1,5 @@
 {
-  "name": "@starter/i18n",
+  "name": "@app/i18n",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",

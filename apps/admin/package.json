@@ -1,5 +1,5 @@
 {
-  "name": "@starter/admin",
+  "name": "@app/admin",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,15 +7,18 @@
     "dev": "vite --port 3101",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 3101",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src"
   },
   "dependencies": {
-    "@starter/api-client": "workspace:*",
-    "@starter/contract": "workspace:*",
-    "@starter/i18n": "workspace:*",
-    "@starter/ui": "workspace:*",
+    "@app/api-client": "workspace:*",
+    "@app/contract": "workspace:*",
+    "@app/i18n": "workspace:*",
+    "@app/ui": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "lucide-react": "^1.91.0",
+    "qrcode.react": "^4.2.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -24,6 +27,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

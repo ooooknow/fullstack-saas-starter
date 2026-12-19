@@ -7,7 +7,9 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Button, cn } from "./primitives.js";
@@ -39,20 +41,14 @@ export function EmptyState({ title, description, icon, action, className }: Empt
 }
 
 export interface ErrorStateProps {
-  title?: string;
+  title: string;
   message: string;
   onRetry?: () => void;
-  retryLabel?: string;
+  retryLabel: string;
   className?: string;
 }
 
-export function ErrorState({
-  title = "Failed to load",
-  message,
-  onRetry,
-  retryLabel = "Retry",
-  className,
-}: ErrorStateProps) {
+export function ErrorState({ title, message, onRetry, retryLabel, className }: ErrorStateProps) {
   return (
     <div
       role="alert"
@@ -77,6 +73,8 @@ export interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** 关闭按钮的无障碍文案，必须由调用方注入当前语言 */
+  closeLabel: string;
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
@@ -87,19 +85,66 @@ export function Modal({
   open,
   onClose,
   title,
+  closeLabel,
   description,
   children,
   footer,
   maxWidthClassName = "max-w-lg",
 }: ModalProps) {
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<Element | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement;
+    const { body } = document;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const focusable = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !root.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      body.style.overflow = previousOverflow;
+      const previous = previousFocusRef.current;
+      if (previous instanceof HTMLElement && document.contains(previous)) {
+        previous.focus();
+      }
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -107,7 +152,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={titleId}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
@@ -116,6 +161,7 @@ export function Modal({
         className="fixed inset-0 bg-backdrop backdrop-blur-[1px]"
       />
       <div
+        ref={dialogRef}
         className={cn(
           "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xl",
           maxWidthClassName,
@@ -123,12 +169,15 @@ export function Modal({
       >
         <div className="flex items-start justify-between border-b border-line px-5 py-4">
           <div className="min-w-0 pr-4">
-            <h2 className="truncate text-base font-semibold text-ink">{title}</h2>
+            <h2 id={titleId} className="truncate text-base font-semibold text-ink">
+              {title}
+            </h2>
             {description ? <p className="mt-0.5 text-xs text-ink-subtle">{description}</p> : null}
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
-            aria-label="Close modal"
+            aria-label={closeLabel}
             onClick={onClose}
             className="rounded-lg p-1 text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
           >
@@ -152,8 +201,8 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   title: string;
   description: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
+  confirmLabel: string;
+  cancelLabel: string;
   destructive?: boolean;
   loading?: boolean;
 }
@@ -164,8 +213,8 @@ export function ConfirmDialog({
   onConfirm,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   loading = false,
 }: ConfirmDialogProps) {
@@ -174,6 +223,7 @@ export function ConfirmDialog({
       open={open}
       onClose={onClose}
       title={title}
+      closeLabel={cancelLabel}
       maxWidthClassName="max-w-md"
       footer={
         <>
@@ -209,7 +259,13 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+export function ToastProvider({
+  children,
+  dismissLabel,
+}: {
+  children: ReactNode;
+  dismissLabel: string;
+}) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback((id: string) => {
@@ -258,7 +314,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </div>
               <button
                 type="button"
-                aria-label="Dismiss notification"
+                aria-label={dismissLabel}
                 onClick={() => dismiss(item.id)}
                 className="rounded p-0.5 text-ink-subtle hover:bg-surface-muted hover:text-ink"
               >

@@ -1,4 +1,4 @@
-import type { BillingCheckoutInput } from "@starter/contract";
+import type { BillingCheckoutInput } from "@app/contract";
 
 /**
  * 支付通道统一抽象（海外接 Stripe / LemonSqueezy / Creem，国内接微信支付 / 支付宝）

@@ -1,4 +1,4 @@
-import { QuotaSnapshotResponseSchema } from "@starter/contract";
+import { QuotaSnapshotResponseSchema } from "@app/contract";
 import type { FastifyInstance, preHandlerHookHandler } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { AppError } from "../../shared/errors.js";

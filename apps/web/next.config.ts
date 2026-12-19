@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
-  transpilePackages: ["@starter/contract", "@starter/api-client", "@starter/ui", "@starter/i18n"],
+  transpilePackages: ["@app/contract", "@app/api-client", "@app/ui", "@app/i18n"],
 };
 
 export default nextConfig;

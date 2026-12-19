@@ -31,6 +31,8 @@ export function normalizeLocale(raw?: string | null): Locale {
   return DEFAULT_LOCALE;
 }
 
+import { adminEn, adminZh, adminZhHK } from "./admin.js";
+
 export const zh = {
   "app.title": "Full-Stack SaaS Starter",
   "app.brand": "SaaS Starter",
@@ -45,9 +47,9 @@ export const zh = {
   "home.enterDashboard": "进入控制台",
   "home.demoLogin": "登录体验",
   "home.stackTitle": "商业全栈底座已就绪（B1 + B2 + B3.2）",
-  "home.stackItem1": "@starter/contract — Zod 4 契约与错误码真源",
-  "home.stackItem2": "@starter/api-client — 单飞 401 刷新锁 + GET/POST SSE 帧解析",
-  "home.stackItem3": "@starter/ui — 统一设计令牌 + 可折叠侧边栏 + 商业组件套件",
+  "home.stackItem1": "@app/contract — Zod 4 契约与错误码真源",
+  "home.stackItem2": "@app/api-client — 单飞 401 刷新锁 + GET/POST SSE 帧解析",
+  "home.stackItem3": "@app/ui — 统一设计令牌 + 可折叠侧边栏 + 商业组件套件",
   "home.stackItem4": "Auth + Lua 配额 + Storage Port + AI SDK v7 + SSRF 安全抓取 + BullMQ/SSE",
 
   "nav.home": "首页",
@@ -137,9 +139,9 @@ export const zh = {
   "admin.queuesDesc": "监控 BullMQ 异步任务队列与失败任务重试",
 } as const;
 
-export type MessageKey = keyof typeof zh;
+export type MessageKey = keyof typeof zh | keyof typeof adminZh;
 
-export const zhHK: Record<MessageKey, string> = {
+export const zhHK: Record<string, string> = {
   "app.title": "Full-Stack SaaS Starter",
   "app.brand": "SaaS Starter",
   "app.documentTitle": "Full-Stack SaaS Starter — 全棧商業基座",
@@ -153,9 +155,9 @@ export const zhHK: Record<MessageKey, string> = {
   "home.enterDashboard": "進入控制台",
   "home.demoLogin": "登錄體驗",
   "home.stackTitle": "商業全棧底座已就緒（B1 + B2 + B3.2）",
-  "home.stackItem1": "@starter/contract — Zod 4 契約與錯誤碼真源",
-  "home.stackItem2": "@starter/api-client — 單飛 401 刷新鎖 + GET/POST SSE 幀解析",
-  "home.stackItem3": "@starter/ui — 統一設計令牌 + 可折疊側邊欄 + 商業組件套件",
+  "home.stackItem1": "@app/contract — Zod 4 契約與錯誤碼真源",
+  "home.stackItem2": "@app/api-client — 單飛 401 刷新鎖 + GET/POST SSE 幀解析",
+  "home.stackItem3": "@app/ui — 統一設計令牌 + 可折疊側邊欄 + 商業組件套件",
   "home.stackItem4": "Auth + Lua 配額 + Storage Port + AI SDK v7 + SSRF 安全抓取 + BullMQ/SSE",
 
   "nav.home": "首頁",
@@ -245,7 +247,7 @@ export const zhHK: Record<MessageKey, string> = {
   "admin.queuesDesc": "監控 BullMQ 非同步任務隊列與失敗任務重試",
 };
 
-export const en: Record<MessageKey, string> = {
+export const en: Record<string, string> = {
   "app.title": "Full-Stack SaaS Starter",
   "app.brand": "SaaS Starter",
   "app.documentTitle": "Full-Stack SaaS Starter — Commercial SaaS Baseline",
@@ -259,9 +261,9 @@ export const en: Record<MessageKey, string> = {
   "home.enterDashboard": "Open Workspace",
   "home.demoLogin": "Sign in Demo",
   "home.stackTitle": "Commercial SaaS Baseline Ready (B1 + B2 + B3.2)",
-  "home.stackItem1": "@starter/contract — Single source of truth for Zod 4 schemas & error codes",
-  "home.stackItem2": "@starter/api-client — Single-flight 401 refresh lock & GET/POST SSE parser",
-  "home.stackItem3": "@starter/ui — Unified design tokens, collapsible sidebar & UI primitives",
+  "home.stackItem1": "@app/contract — Single source of truth for Zod 4 schemas & error codes",
+  "home.stackItem2": "@app/api-client — Single-flight 401 refresh lock & GET/POST SSE parser",
+  "home.stackItem3": "@app/ui — Unified design tokens, collapsible sidebar & UI primitives",
   "home.stackItem4": "Auth + Lua quotas + Storage Port + AI SDK v7 + SSRF guard + BullMQ/SSE",
 
   "nav.home": "Home",
@@ -353,17 +355,72 @@ export const en: Record<MessageKey, string> = {
   "admin.queuesDesc": "Monitor BullMQ async queues and retry failed jobs",
 };
 
+export const ERROR_MESSAGE_KEYS: Record<string, MessageKey> = {
+  AUTH_INVALID_CREDENTIALS: "error.AUTH_INVALID_CREDENTIALS",
+  INVALID_CREDENTIALS: "error.AUTH_INVALID_CREDENTIALS",
+  AUTH_EMAIL_EXISTS: "error.AUTH_EMAIL_EXISTS",
+  EMAIL_ALREADY_EXISTS: "error.AUTH_EMAIL_EXISTS",
+  UNAUTHORIZED: "error.AUTH_UNAUTHORIZED",
+  AUTH_UNAUTHORIZED: "error.AUTH_UNAUTHORIZED",
+  FORBIDDEN: "error.FORBIDDEN",
+  NOT_FOUND: "error.NOT_FOUND",
+  USER_NOT_FOUND: "error.NOT_FOUND",
+  FEEDBACK_NOT_FOUND: "error.NOT_FOUND",
+  QUEUE_NOT_FOUND: "error.QUEUE_NOT_FOUND",
+  QUEUE_JOB_NOT_FOUND: "error.QUEUE_JOB_NOT_FOUND",
+  QUOTA_EXCEEDED: "error.QUOTA_EXCEEDED",
+  LLM_BUDGET_EXCEEDED: "error.LLM_BUDGET_EXCEEDED",
+  EMAIL_NOT_CONFIGURED: "error.EMAIL_NOT_CONFIGURED",
+  REGISTRATION_DISABLED: "error.REGISTRATION_DISABLED",
+  FEEDBACK_DISABLED: "error.FEEDBACK_DISABLED",
+  MAINTENANCE_MODE: "error.MAINTENANCE_MODE",
+  BILLING_NOT_CONFIGURED: "error.BILLING_NOT_CONFIGURED",
+  ALREADY_SUBSCRIBED: "error.ALREADY_SUBSCRIBED",
+  BILLING_NO_CUSTOMER: "error.BILLING_NO_CUSTOMER",
+  BILLING_CHECKOUT_FAILED: "error.BILLING_CHECKOUT_FAILED",
+  DEMO_READONLY: "error.DEMO_READONLY",
+  DEMO_MODE_DISABLED: "error.DEMO_MODE_DISABLED",
+  RATE_LIMITED: "error.RATE_LIMITED",
+  SSRF_BLOCKED: "error.SSRF_BLOCKED",
+  VALIDATION_ERROR: "error.VALIDATION_ERROR",
+  CANNOT_CHANGE_OWN_ROLE: "error.CANNOT_CHANGE_OWN_ROLE",
+  CANNOT_CHANGE_OWN_STATUS: "error.CANNOT_CHANGE_OWN_STATUS",
+  LAST_ADMIN_PROTECTED: "error.LAST_ADMIN_PROTECTED",
+  ACCOUNT_DISABLED: "error.ACCOUNT_DISABLED",
+  ACCOUNT_DELETED: "error.ACCOUNT_DELETED",
+  MFA_REQUIRED: "error.MFA_REQUIRED",
+  MFA_SETUP_REQUIRED: "error.MFA_SETUP_REQUIRED",
+  INVALID_MFA_CODE: "error.INVALID_MFA_CODE",
+  MFA_NOT_CONFIGURED: "error.MFA_NOT_CONFIGURED",
+  MFA_ALREADY_ENABLED: "error.MFA_ALREADY_ENABLED",
+  MFA_NOT_ENABLED: "error.MFA_NOT_ENABLED",
+};
+
+const mergedZh = { ...zh, ...adminZh } as Record<MessageKey, string>;
+const mergedZhHK = { ...zhHK, ...adminZhHK } as Record<MessageKey, string>;
+const mergedEn = { ...en, ...adminEn } as Record<MessageKey, string>;
+
 export const dictionaries: Record<Locale, Record<MessageKey, string>> = {
-  zh,
-  "zh-HK": zhHK,
-  en,
+  zh: mergedZh,
+  "zh-HK": mergedZhHK,
+  en: mergedEn,
 };
 
 export function t(locale: Locale, key: MessageKey, params?: MessageParams): string {
   const dict = dictionaries[locale] ?? dictionaries[DEFAULT_LOCALE];
-  const template = dict[key] ?? dictionaries.en[key];
+  const template = dict[key] ?? dictionaries.en[key] ?? key;
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (_, token: string) =>
     params[token] !== undefined ? String(params[token]) : `{${token}}`,
   );
+}
+
+/** 按 API 错误码解析本地化文案，未知错误码安全回退至通用失败提示 */
+export function tError(locale: Locale, code?: string | null): string {
+  if (code) {
+    const key = `error.${code}`;
+    const dict = dictionaries[locale] ?? dictionaries[DEFAULT_LOCALE];
+    if (Object.hasOwn(dict, key)) return dict[key as MessageKey];
+  }
+  return t(locale, "common.requestFailed");
 }

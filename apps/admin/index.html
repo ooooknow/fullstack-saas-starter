@@ -4,22 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E" />
-    <title>Operations Admin Console</title>
-    <script>
-      (() => {
-        try {
-          const m = localStorage.getItem("starter:admin:theme");
-          const d =
-            m === "dark" ||
-            (m !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.classList.toggle("dark", d);
-          document.documentElement.style.colorScheme = d ? "dark" : "light";
-        } catch {}
-      })();
-    </script>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23fff'%3ET%3C/text%3E%3C/svg%3E" />
+    <script src="/theme-init.js"></script>
+    <title>SaaS Starter — Operations Console</title>
   </head>
-  <body class="bg-canvas text-ink antialiased">
+  <body class="bg-canvas text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

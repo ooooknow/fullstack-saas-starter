@@ -1,110 +1,32 @@
 import type {
-  AuthSession,
+  AuthSessionResponse,
   LoginInput,
-  PlanTier,
   RegisterInput,
+  UpdateMeInput,
   UserProfile,
-  UserRole,
-} from "@starter/contract";
+} from "@app/contract";
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
-import { nanoid } from "nanoid";
-import type { AppDatabase } from "../../db/client.js";
-import { users } from "../../db/schema.js";
 import { AppError } from "../../shared/errors.js";
+import { normalizeNickname } from "./auth.profile.js";
+import type { AuthUserEntity, AuthUserRepository } from "./auth.repository.js";
+import type { AuthEventInput } from "./auth-events.js";
+import { InMemorySessionVersionStore, type SessionVersionStore } from "./session-version.store.js";
 import type { JwtTokenService, TokenClaims } from "./token.service.js";
 import type { TokenBlacklistStore } from "./token-blacklist.js";
 
-export interface AuthUserEntity {
-  id: string;
-  email: string;
-  passwordHash: string | null;
-  nickname: string;
-  role: UserRole;
-  planTier: PlanTier;
-  createdAt: Date;
+export interface AuthTelemetry {
+  recordAuthEvent?(input: AuthEventInput): Promise<void>;
+  recordUserLogin?(userId: string): Promise<void>;
 }
 
-export interface AuthUserRepository {
-  findByEmail(email: string): Promise<AuthUserEntity | null>;
-  findById(id: string): Promise<AuthUserEntity | null>;
-  create(input: {
-    id: string;
-    email: string;
-    passwordHash: string;
-    nickname: string;
-    role: UserRole;
-    planTier: PlanTier;
-  }): Promise<AuthUserEntity>;
-}
-
-export class DrizzleAuthUserRepository implements AuthUserRepository {
-  constructor(private readonly db: AppDatabase) {}
-
-  async findByEmail(email: string): Promise<AuthUserEntity | null> {
-    const [row] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
-    return row ?? null;
-  }
-
-  async findById(id: string): Promise<AuthUserEntity | null> {
-    const [row] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
-    return row ?? null;
-  }
-
-  async create(input: {
-    id: string;
-    email: string;
-    passwordHash: string;
-    nickname: string;
-    role: UserRole;
-    planTier: PlanTier;
-  }): Promise<AuthUserEntity> {
-    const [created] = await this.db.insert(users).values(input).returning();
-    if (!created) {
-      throw new AppError(500, "USER_CREATE_FAILED", "Failed to create user account");
-    }
-    return created;
-  }
-}
-
-export class InMemoryAuthUserRepository implements AuthUserRepository {
-  private readonly byId = new Map<string, AuthUserEntity>();
-  private readonly byEmail = new Map<string, AuthUserEntity>();
-
-  async findByEmail(email: string): Promise<AuthUserEntity | null> {
-    return this.byEmail.get(email) ?? null;
-  }
-
-  async findById(id: string): Promise<AuthUserEntity | null> {
-    return this.byId.get(id) ?? null;
-  }
-
-  async create(input: {
-    id: string;
-    email: string;
-    passwordHash: string;
-    nickname: string;
-    role: UserRole;
-    planTier: PlanTier;
-  }): Promise<AuthUserEntity> {
-    const entity: AuthUserEntity = {
-      ...input,
-      createdAt: new Date(),
-    };
-    this.byId.set(entity.id, entity);
-    this.byEmail.set(entity.email, entity);
-    return entity;
-  }
-}
-
-function toUserProfile(entity: AuthUserEntity): UserProfile {
+function toUserProfile(record: AuthUserEntity): UserProfile {
   return {
-    id: entity.id,
-    email: entity.email,
-    nickname: entity.nickname,
-    role: entity.role,
-    planTier: entity.planTier,
-    createdAt: entity.createdAt.toISOString(),
+    id: record.id,
+    email: record.email,
+    nickname: record.nickname,
+    avatarUrl: record.avatarUrl,
+    role: record.role,
+    planTier: record.planTier,
   };
 }
 
@@ -113,9 +35,36 @@ export class AuthService {
     private readonly usersRepo: AuthUserRepository,
     private readonly tokenService: JwtTokenService,
     private readonly blacklist: TokenBlacklistStore,
+    private readonly sessionVersion: SessionVersionStore = new InMemorySessionVersionStore(),
+    private readonly telemetry: AuthTelemetry = {},
   ) {}
 
-  async register(input: RegisterInput): Promise<AuthSession> {
+  private async issueSession(
+    user: AuthUserEntity,
+    mfaVerified: boolean,
+  ): Promise<AuthSessionResponse> {
+    const pair = await this.tokenService.issuePair({
+      userId: user.id,
+      role: user.role,
+      planTier: user.planTier,
+      sessionVersion: await this.sessionVersion.get(user.id),
+      mfaVerified,
+    });
+    return {
+      user: toUserProfile(user),
+      tokens: {
+        accessToken: pair.accessToken,
+        refreshToken: pair.refreshToken,
+        expiresInSeconds: pair.expiresInSeconds,
+      },
+      mfaRequired: Boolean(user.mfaEnabledAt) && !mfaVerified,
+    };
+  }
+
+  async register(
+    input: RegisterInput,
+    context?: Pick<AuthEventInput, "ip" | "userAgent">,
+  ): Promise<AuthSessionResponse> {
     const normalizedEmail = input.email.trim().toLowerCase();
     const existing = await this.usersRepo.findByEmail(normalizedEmail);
     if (existing) {
@@ -123,57 +72,96 @@ export class AuthService {
     }
 
     const passwordHash = await bcrypt.hash(input.password, 10);
+    const nickname = input.nickname?.trim() || normalizedEmail.split("@")[0] || "User";
     const created = await this.usersRepo.create({
-      id: `usr_${nanoid(20)}`,
+      id: `usr_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`,
       email: normalizedEmail,
       passwordHash,
-      nickname: input.nickname?.trim() || normalizedEmail.split("@")[0] || "User",
+      nickname,
       role: "USER",
       planTier: "FREE",
     });
 
-    const pair = await this.tokenService.issuePair({
+    await this.telemetry.recordAuthEvent?.({
       userId: created.id,
-      role: created.role,
-      planTier: created.planTier,
+      email: created.email,
+      result: "SUCCESS",
+      reason: "REGISTER",
+      ...context,
     });
-
-    return {
-      accessToken: pair.accessToken,
-      refreshToken: pair.refreshToken,
-      expiresInSeconds: pair.expiresInSeconds,
-      user: toUserProfile(created),
-    };
+    return this.issueSession(created, true);
   }
 
-  async login(input: LoginInput): Promise<AuthSession> {
+  async login(
+    input: LoginInput,
+    context?: Pick<AuthEventInput, "ip" | "userAgent">,
+  ): Promise<AuthSessionResponse> {
     const normalizedEmail = input.email.trim().toLowerCase();
     const user = await this.usersRepo.findByEmail(normalizedEmail);
+
     if (!user?.passwordHash) {
+      await this.telemetry.recordAuthEvent?.({
+        email: normalizedEmail,
+        result: "FAILURE",
+        reason: "INVALID_CREDENTIALS",
+        ...context,
+      });
       throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
     }
 
     const matched = await bcrypt.compare(input.password, user.passwordHash);
     if (!matched) {
+      await this.telemetry.recordAuthEvent?.({
+        userId: user.id,
+        email: normalizedEmail,
+        result: "FAILURE",
+        reason: "INVALID_CREDENTIALS",
+        ...context,
+      });
       throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
     }
 
-    const pair = await this.tokenService.issuePair({
-      userId: user.id,
-      role: user.role,
-      planTier: user.planTier,
-    });
+    if (user.status !== "ACTIVE") {
+      await this.telemetry.recordAuthEvent?.({
+        userId: user.id,
+        email: normalizedEmail,
+        result: "FAILURE",
+        reason: user.status === "DELETED" ? "ACCOUNT_DELETED" : "ACCOUNT_DISABLED",
+        ...context,
+      });
+      throw new AppError(
+        403,
+        user.status === "DELETED" ? "ACCOUNT_DELETED" : "ACCOUNT_DISABLED",
+        "This account is not active",
+      );
+    }
 
-    return {
-      accessToken: pair.accessToken,
-      refreshToken: pair.refreshToken,
-      expiresInSeconds: pair.expiresInSeconds,
-      user: toUserProfile(user),
-    };
+    await this.usersRepo.update(user.id, { lastLoginAt: new Date() });
+    await this.telemetry.recordAuthEvent?.({
+      userId: user.id,
+      email: normalizedEmail,
+      result: "SUCCESS",
+      reason: "LOGIN",
+      ...context,
+    });
+    await this.telemetry.recordUserLogin?.(user.id);
+
+    return this.issueSession(user, !user.mfaEnabledAt);
   }
 
-  async refresh(refreshToken: string): Promise<AuthSession> {
+  async loginAsDemo(): Promise<AuthSessionResponse> {
+    const user = await this.usersRepo.findOrCreateDemo();
+    return this.issueSession(user, true);
+  }
+
+  async refresh(refreshToken: string): Promise<AuthSessionResponse> {
     const claims = await this.tokenService.verifyRefresh(refreshToken);
+
+    const currentVersion = await this.sessionVersion.get(claims.sub);
+    if (claims.sv !== currentVersion) {
+      throw new AppError(401, "SESSION_REVOKED", "Session has been revoked");
+    }
+
     const claimed = await this.blacklist.claimOnce(
       claims.jti,
       this.tokenService.remainingTtlSeconds(claims),
@@ -186,19 +174,14 @@ export class AuthService {
     if (!user) {
       throw new AppError(401, "USER_NOT_FOUND", "User account no longer exists");
     }
+    if (user.status !== "ACTIVE") {
+      throw new AppError(403, "ACCOUNT_DISABLED", "This account is not active");
+    }
+    if (user.mfaEnabledAt && !claims.mfa) {
+      throw new AppError(401, "MFA_REQUIRED", "Multi-factor verification is required");
+    }
 
-    const pair = await this.tokenService.issuePair({
-      userId: user.id,
-      role: user.role,
-      planTier: user.planTier,
-    });
-
-    return {
-      accessToken: pair.accessToken,
-      refreshToken: pair.refreshToken,
-      expiresInSeconds: pair.expiresInSeconds,
-      user: toUserProfile(user),
-    };
+    return this.issueSession(user, claims.mfa);
   }
 
   async logout(params: { accessClaims?: TokenClaims; refreshToken?: string }): Promise<void> {
@@ -217,7 +200,7 @@ export class AuthService {
           this.tokenService.remainingTtlSeconds(refreshClaims),
         );
       } catch {
-        // 保持登出幂等
+        // 登出幂等：过期或损坏的 refresh token 不报错
       }
     }
   }
@@ -228,5 +211,26 @@ export class AuthService {
       throw new AppError(401, "USER_NOT_FOUND", "Authenticated user not found");
     }
     return toUserProfile(user);
+  }
+
+  async issueMfaSession(userId: string): Promise<AuthSessionResponse> {
+    const user = await this.usersRepo.findById(userId);
+    if (!user) throw new AppError(401, "USER_NOT_FOUND", "Authenticated user not found");
+    if (user.status !== "ACTIVE") {
+      throw new AppError(403, "ACCOUNT_DISABLED", "This account is not active");
+    }
+    return this.issueSession(user, true);
+  }
+
+  async updateProfile(userId: string, input: UpdateMeInput): Promise<UserProfile> {
+    const patch: { nickname?: string; avatarUrl?: string | null } = {};
+    if (input.nickname !== undefined) patch.nickname = normalizeNickname(input.nickname);
+    if (input.avatarUrl !== undefined) patch.avatarUrl = input.avatarUrl;
+    if (Object.keys(patch).length === 0) {
+      throw new AppError(400, "EMPTY_PROFILE_UPDATE", "No profile fields to update");
+    }
+    const updated = await this.usersRepo.update(userId, patch);
+    if (!updated) throw new AppError(401, "USER_NOT_FOUND", "Authenticated user not found");
+    return toUserProfile(updated);
   }
 }

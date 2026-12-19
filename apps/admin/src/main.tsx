@@ -1,102 +1,67 @@
-import {
-  DEFAULT_LOCALE,
-  HTML_LANG_MAP,
-  isLocale,
-  LOCALE_LABELS,
-  type Locale,
-  type MessageKey,
-  SUPPORTED_LOCALES,
-  t,
-} from "@starter/i18n";
-import {
-  Badge,
-  Button,
-  Card,
-  LocaleSwitcher,
-  ThemeProvider,
-  ThemeSwitcher,
-  useTheme,
-} from "@starter/ui";
-import { StrictMode, useEffect, useState } from "react";
+import { Skeleton, ThemeProvider, ToastProvider } from "@app/ui";
+import { type ComponentType, type ReactNode, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AdminErrorBoundary } from "./components/AdminErrorBoundary";
+import { AdminShell, type AdminViewKey } from "./components/AdminShell";
+import { useHashView } from "./lib/use-hash-view";
+import { AdminAuthProvider, useAdminAuth } from "./providers/AdminAuthProvider";
+import { I18nProvider, useI18n } from "./providers/I18nProvider";
+import { AuditView } from "./views/AuditView";
+import { FeedbackView } from "./views/FeedbackView";
+import { LoginView } from "./views/LoginView";
+import { MetricsView } from "./views/MetricsView";
+import { OverviewView } from "./views/OverviewView";
+import { PaymentEventsView } from "./views/PaymentEventsView";
+import { QueuesView } from "./views/QueuesView";
+import { SecurityView } from "./views/SecurityView";
+import { SettingsView } from "./views/SettingsView";
+import { UsersView } from "./views/UsersView";
 import "./index.css";
 
-const STORAGE_KEY = "starter:admin:locale";
+const VIEWS: Record<AdminViewKey, ComponentType> = {
+  overview: OverviewView,
+  users: UsersView,
+  feedback: FeedbackView,
+  payments: PaymentEventsView,
+  queues: QueuesView,
+  audit: AuditView,
+  settings: SettingsView,
+  metrics: MetricsView,
+  security: SecurityView,
+};
 
-const LOCALE_OPTIONS = SUPPORTED_LOCALES.map((value) => ({
-  value,
-  label: LOCALE_LABELS[value],
-}));
+function BootSkeleton() {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-6" aria-busy="true">
+      <div className="w-full max-w-md space-y-3">
+        <span className="sr-only">{t("adminCommon.loading")}</span>
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-10 w-full" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+    </div>
+  );
+}
 
-const MODULES: readonly { key: MessageKey; descKey: MessageKey }[] = [
-  { key: "admin.users", descKey: "admin.usersDesc" },
-  { key: "admin.billing", descKey: "admin.billingDesc" },
-  { key: "admin.queues", descKey: "admin.queuesDesc" },
-];
+function AdminToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return <ToastProvider dismissLabel={t("common.dismissNotification")}>{children}</ToastProvider>;
+}
 
-function AdminApp() {
-  const [active, setActive] = useState<MessageKey>("admin.users");
-  const { mode: themeMode, setMode: setThemeMode } = useTheme();
-  const [locale, setLocale] = useState<Locale>(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return isLocale(saved) ? saved : DEFAULT_LOCALE;
-  });
+function AdminConsole() {
+  const { status } = useAdminAuth();
+  const [view, setView] = useHashView();
 
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, locale);
-    document.documentElement.lang = HTML_LANG_MAP[locale];
-    document.title = t(locale, "app.adminDocumentTitle");
-  }, [locale]);
+  if (status === "checking") return <BootSkeleton />;
+  if (status !== "authenticated") return <LoginView />;
+
+  const ActiveView = VIEWS[view];
 
   return (
-    <div className="flex min-h-screen bg-canvas text-ink">
-      <aside className="w-60 border-r border-line bg-surface p-4">
-        <div className="mb-6 flex items-center justify-between gap-2">
-          <span className="truncate font-bold text-ink">{t(locale, "admin.title")}</span>
-          <Badge className="shrink-0">{t(locale, "admin.badge")}</Badge>
-        </div>
-        <nav className="space-y-1">
-          {MODULES.map((m) => (
-            <Button
-              key={m.key}
-              variant={active === m.key ? "primary" : "ghost"}
-              className="w-full justify-start"
-              onClick={() => setActive(m.key)}
-            >
-              {t(locale, m.key)}
-            </Button>
-          ))}
-        </nav>
-      </aside>
-      <main className="flex-1 p-6">
-        <div className="mb-4 flex justify-end gap-2">
-          <ThemeSwitcher
-            mode={themeMode}
-            onChange={setThemeMode}
-            labels={{
-              light: t(locale, "theme.light"),
-              dark: t(locale, "theme.dark"),
-              system: t(locale, "theme.system"),
-              ariaLabel: t(locale, "theme.switch"),
-            }}
-          />
-          <LocaleSwitcher
-            locale={locale}
-            options={LOCALE_OPTIONS}
-            onChange={setLocale}
-            ariaLabel={t(locale, "common.switchLanguage")}
-          />
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {MODULES.map((m) => (
-            <Card key={m.key}>
-              <h2 className="font-semibold text-ink">{t(locale, m.key)}</h2>
-              <p className="mt-2 text-sm text-ink-muted">{t(locale, m.descKey)}</p>
-            </Card>
-          ))}
-        </div>
-      </main>
-    </div>
+    <AdminShell active={view} onChange={setView}>
+      <ActiveView />
+    </AdminShell>
   );
 }
 
@@ -104,8 +69,16 @@ const rootEl = document.getElementById("root");
 if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
-      <ThemeProvider storageKey="starter:admin:theme">
-        <AdminApp />
+      <ThemeProvider storageKey="app:admin:theme">
+        <I18nProvider>
+          <AdminToastProvider>
+            <AdminErrorBoundary>
+              <AdminAuthProvider>
+                <AdminConsole />
+              </AdminAuthProvider>
+            </AdminErrorBoundary>
+          </AdminToastProvider>
+        </I18nProvider>
       </ThemeProvider>
     </StrictMode>,
   );

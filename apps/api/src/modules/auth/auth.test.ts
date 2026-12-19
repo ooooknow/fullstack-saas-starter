@@ -29,7 +29,7 @@ describe("B1.1 & B1.2 Starter Auth, RBAC, Quota Guard, and Pagination", () => {
     const session = reg.json();
     expect(session.user.email).toBe("founder@starter.local");
     expect(session.user.passwordHash).toBeUndefined();
-    expect(reg.cookies.some((c) => c.name === "starter_access_token")).toBe(true);
+    expect(reg.cookies.some((c) => c.name === "app_access_token")).toBe(true);
 
     const dup = await app.inject({
       method: "POST",
@@ -48,7 +48,7 @@ describe("B1.1 & B1.2 Starter Auth, RBAC, Quota Guard, and Pagination", () => {
     const meCookie = await app.inject({
       method: "GET",
       url: "/api/v1/auth/me",
-      cookies: { starter_access_token: session.accessToken },
+      cookies: { app_access_token: session.tokens.accessToken },
     });
     expect(meCookie.statusCode).toBe(200);
     expect(meCookie.json().user.id).toBe(session.user.id);
@@ -56,7 +56,7 @@ describe("B1.1 & B1.2 Starter Auth, RBAC, Quota Guard, and Pagination", () => {
     const refreshed = await app.inject({
       method: "POST",
       url: "/api/v1/auth/refresh",
-      payload: { refreshToken: session.refreshToken },
+      payload: { refreshToken: session.tokens.refreshToken },
     });
     expect(refreshed.statusCode).toBe(200);
     const rotated = refreshed.json();
@@ -64,22 +64,22 @@ describe("B1.1 & B1.2 Starter Auth, RBAC, Quota Guard, and Pagination", () => {
     const replayOld = await app.inject({
       method: "POST",
       url: "/api/v1/auth/refresh",
-      payload: { refreshToken: session.refreshToken },
+      payload: { refreshToken: session.tokens.refreshToken },
     });
     expect(replayOld.statusCode).toBe(401);
 
     const logout = await app.inject({
       method: "POST",
       url: "/api/v1/auth/logout",
-      headers: { authorization: `Bearer ${rotated.accessToken}` },
-      payload: { refreshToken: rotated.refreshToken },
+      headers: { authorization: `Bearer ${rotated.tokens.accessToken}` },
+      payload: { refreshToken: rotated.tokens.refreshToken },
     });
     expect(logout.statusCode).toBe(200);
 
     const meRevoked = await app.inject({
       method: "GET",
       url: "/api/v1/auth/me",
-      headers: { authorization: `Bearer ${rotated.accessToken}` },
+      headers: { authorization: `Bearer ${rotated.tokens.accessToken}` },
     });
     expect(meRevoked.statusCode).toBe(401);
 

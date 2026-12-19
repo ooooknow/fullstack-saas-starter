@@ -1,4 +1,4 @@
-import { getThemeInitScript } from "@starter/ui";
+import { getThemeInitScript } from "@app/ui";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AppProviders } from "../providers/AppProviders";
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = getThemeInitScript("starter:theme");
+const THEME_INIT_SCRIPT = getThemeInitScript("app:theme");
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

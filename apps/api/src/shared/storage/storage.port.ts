@@ -43,6 +43,7 @@ export function validateAndBuildUploadKey(params: {
   sizeBytes: number;
   maxSizeBytes?: number;
   allowedMimes?: ReadonlySet<string>;
+  keyPrefix?: string;
 }): string {
   const maxBytes = params.maxSizeBytes ?? MAX_UPLOAD_SIZE_BYTES;
   const allowedMimes = params.allowedMimes ?? DEFAULT_ALLOWED_UPLOAD_MIMES;
@@ -70,7 +71,8 @@ export function validateAndBuildUploadKey(params: {
   const safeExt = rawExt.length > 0 && rawExt.length <= 10 ? rawExt : ".bin";
   const safeUserId = params.userId.replace(/[^a-zA-Z0-9_-]/g, "");
 
-  return `uploads/${safeUserId}/${nanoid(20)}${safeExt}`;
+  const prefix = (params.keyPrefix ?? "uploads").replace(/[^a-zA-Z0-9_-]/g, "") || "uploads";
+  return `${prefix}/${safeUserId}/${nanoid(20)}${safeExt}`;
 }
 
 export class InMemoryStorageProvider implements StorageProvider {

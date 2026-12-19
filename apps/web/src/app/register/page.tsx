@@ -1,6 +1,6 @@
 "use client";
 
-import { RegisterInputSchema } from "@starter/contract";
+import { RegisterInputSchema } from "@app/contract";
 import {
   Button,
   Card,
@@ -10,7 +10,7 @@ import {
   ThemeSwitcher,
   useTheme,
   useToast,
-} from "@starter/ui";
+} from "@app/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";

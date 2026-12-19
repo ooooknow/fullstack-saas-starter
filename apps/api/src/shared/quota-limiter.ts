@@ -1,4 +1,4 @@
-import type { PlanTier, QuotaBucketStatus, QuotaSnapshotResponse } from "@starter/contract";
+import type { PlanTier, QuotaBucketStatus, QuotaSnapshotResponse } from "@app/contract";
 import type { preHandlerHookHandler } from "fastify";
 import { AppError } from "./errors.js";
 

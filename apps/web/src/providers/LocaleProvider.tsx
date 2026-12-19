@@ -10,7 +10,7 @@ import {
   type MessageParams,
   SUPPORTED_LOCALES,
   t as translate,
-} from "@starter/i18n";
+} from "@app/i18n";
 import {
   createContext,
   type ReactNode,
@@ -21,7 +21,8 @@ import {
   useState,
 } from "react";
 
-const STORAGE_KEY = "starter:locale";
+const STORAGE_KEY = "app:locale";
+const LEGACY_STORAGE_KEYS = ["starter:locale"];
 
 export const LOCALE_OPTIONS = SUPPORTED_LOCALES.map((value) => ({
   value,
@@ -40,7 +41,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const stored =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      LEGACY_STORAGE_KEYS.map((key) => window.localStorage.getItem(key)).find((value) =>
+        isLocale(value),
+      ) ??
+      null;
     if (isLocale(stored)) {
       setLocaleState(stored);
     }

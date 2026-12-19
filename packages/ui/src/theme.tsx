@@ -97,16 +97,16 @@ export function useTheme(): ThemeContextValue {
 }
 
 export interface ThemeSwitcherLabels {
-  light?: string;
-  dark?: string;
-  system?: string;
-  ariaLabel?: string;
+  light: string;
+  dark: string;
+  system: string;
+  ariaLabel: string;
 }
 
 export interface ThemeSwitcherProps {
   mode: ThemeMode;
   onChange: (next: ThemeMode) => void;
-  labels?: ThemeSwitcherLabels;
+  labels: ThemeSwitcherLabels;
   className?: string;
 }
 
@@ -133,11 +133,11 @@ export function ThemeSwitcher({ mode, onChange, labels, className }: ThemeSwitch
   }, [open]);
 
   const options: { value: ThemeMode; label: string; icon: ReactNode }[] = [
-    { value: "light", label: labels?.light ?? "Light", icon: <Sun className="h-3.5 w-3.5" /> },
-    { value: "dark", label: labels?.dark ?? "Dark", icon: <Moon className="h-3.5 w-3.5" /> },
+    { value: "light", label: labels.light, icon: <Sun className="h-3.5 w-3.5" /> },
+    { value: "dark", label: labels.dark, icon: <Moon className="h-3.5 w-3.5" /> },
     {
       value: "system",
-      label: labels?.system ?? "System",
+      label: labels.system,
       icon: <Monitor className="h-3.5 w-3.5" />,
     },
   ];
@@ -148,7 +148,7 @@ export function ThemeSwitcher({ mode, onChange, labels, className }: ThemeSwitch
     <div ref={containerRef} className={cn("relative", className)}>
       <button
         type="button"
-        aria-label={labels?.ariaLabel ?? "Switch color theme"}
+        aria-label={labels.ariaLabel}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((prev) => !prev)}

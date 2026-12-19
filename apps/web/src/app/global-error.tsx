@@ -1,11 +1,11 @@
 "use client";
 
-import { DEFAULT_LOCALE, isLocale, type Locale, t } from "@starter/i18n";
-import { getThemeInitScript } from "@starter/ui";
+import { DEFAULT_LOCALE, isLocale, type Locale, t } from "@app/i18n";
+import { getThemeInitScript } from "@app/ui";
 import { useEffect, useState } from "react";
 import "./globals.css";
 
-const THEME_INIT_SCRIPT = getThemeInitScript("starter:theme");
+const THEME_INIT_SCRIPT = getThemeInitScript("app:theme");
 
 export default function GlobalError({
   error,
@@ -17,7 +17,7 @@ export default function GlobalError({
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("starter:locale");
+    const saved = window.localStorage.getItem("app:locale");
     if (isLocale(saved)) setLocale(saved);
     console.error("[GlobalError]", error.digest ?? error.message);
   }, [error]);

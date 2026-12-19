@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Card } from "@starter/ui";
+import { Badge, Button, Card } from "@app/ui";
 import { Compass, Home } from "lucide-react";
 import Link from "next/link";
 import { useI18n } from "../providers/LocaleProvider";

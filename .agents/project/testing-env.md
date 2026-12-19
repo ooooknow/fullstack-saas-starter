@@ -9,9 +9,9 @@
 
 | 服务 | 本地地址 | 端口 | 健康检查 / 文档入口 | 启动命令 |
 | :--- | :--- | :---: | :--- | :--- |
-| **API 后端 (`@starter/api`)** | `http://127.0.0.1:4100` | `4100` | `GET /api/v1/health` · `/docs` | `pnpm dev:api` |
-| **Web 用户端 PC+H5 (`@starter/web`)** | `http://localhost:3100` | `3100` | `/` | `pnpm dev:web` |
-| **Admin 独立后台 (`@starter/admin`)** | `http://localhost:3101` | `3101` | `/` | `pnpm dev:admin` |
+| **API 后端 (`@app/api`)** | `http://127.0.0.1:4100` | `4100` | `GET /api/v1/health` · `/docs` | `pnpm dev:api` |
+| **Web 用户端 PC+H5 (`@app/web`)** | `http://localhost:3100` | `3100` | `/` | `pnpm dev:web` |
+| **Admin 独立后台 (`@app/admin`)** | `http://localhost:3101` | `3101` | `/` | `pnpm dev:admin` |
 | **PostgreSQL / Redis** | `127.0.0.1` | `5437` / `6382` | `pnpm infra:up` | `docker compose -f infra/docker-compose.yml up -d --wait` |
 
 ---

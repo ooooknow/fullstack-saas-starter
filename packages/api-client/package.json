@@ -1,5 +1,5 @@
 {
-  "name": "@starter/api-client",
+  "name": "@app/api-client",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -16,7 +16,7 @@
     "test": "vitest run src"
   },
   "dependencies": {
-    "@starter/contract": "workspace:*"
+    "@app/contract": "workspace:*"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

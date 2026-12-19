@@ -4,7 +4,7 @@
 
 ## 当前基线（v0.4.0｜2026-12-12 已完成 B1 + B2 回流）已具备
 - Monorepo（pnpm + Turborepo 2.11 + Biome 2.6 + `AGENTS.md` + 18 个 `dev-*` 技能 + 8 个 Subagent）
-- 共享包：`@starter/contract`（Zod 4）、`@starter/api-client`（单飞 401 锁 + GET/POST SSE 跨 chunk 帧解析 + Cookie 凭证）、`@starter/ui`（商业级组合组件套件：`Button`/`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`）、`@starter/i18n`
+- 共享包：`@app/contract`（Zod 4）、`@app/api-client`（单飞 401 锁 + GET/POST SSE 跨 chunk 帧解析 + Cookie 凭证）、`@app/ui`（商业级组合组件套件：`Button`/`Input`/`Textarea`/`FormField`/`Modal`/`ConfirmDialog`/`Toast`/`Skeleton`/`EmptyState`/`ErrorState`/`Tabs`/`DataTable`/`AppShell`）、`@app/i18n`
 - 服务端：`Fastify 5.12` + `fastify-type-provider-zod@7` + Drizzle `0.45` + BullMQ `6` + Stripe `23` + 双 Token 认证切片（Cookie/Bearer + Redis `jti` 黑名单）+ 声明式 `createRequireQuotaHook` / `requireRole` / 分页工具 + Local/S3 `StorageProvider` Port + Vercel AI SDK v7 多模型网关 + SSRF 安全抓取器 `safe-fetch.ts` + BullMQ 队列/Worker 工厂 + Redis Pub/Sub SSE 响应器
 - 前端与发布：Next.js 16.5 PC+H5（含 `/login`、`/register`、`/dashboard`、`AuthProvider` + TanStack Query v5）+ Tailwind CSS v4、Vite 8 Admin SPA 壳 + `@tailwindcss/vite`、Vitest 5、Playwright 1.66 双视口骨架、3 个多阶段生产 `Dockerfile`、`docker-compose.prod.yml`、GitHub Actions CI
 
@@ -25,7 +25,7 @@
 | **B3** | `B3.1` | `🟡` | `apps/api/src/shared/` + `apps/web/src/hooks/` | 后端通用流式 SSE 启动器（`startSseResponse`）+ 订阅防竞态（`checkTerminalAfterSubscribe`）+ 前端 `useSseStream` Hook（已同步；通用 Markdown 对话面板按需接入） | 首字流式渲染且支持一键中止与服务端止损 |
 | **B3** | `B3.2` | `[x]` | `packages/ui/src/` + `apps/web/src/` | 用户端通用 UI 框架升级：Tailwind v4 统一 Design Tokens + `lucide-react` 图标体系 + 可折叠侧边栏 `AppSidebarLayout` + `ProgressBar` + `/dashboard` 壳升级（配额进度条 + 用户菜单 + 升级 Pro 入口） | PC & H5 双视口无溢出；Web 与 Admin 共享同一套 Token 与侧边栏 |
 | **B4** | `B4.1` | `🟡` | `apps/api/src/shared/ip-rate-limiter.ts` + `modules/billing/` + `apps/web/` | Redis Lua 原子 IP 限流中间件（已同步）+ Stripe 完整适配器（Checkout + Portal + 子作用域 Raw Body HMAC 幂等 Webhook）+ `/pricing` & `/profile` 模板（待业务层按需补齐） | IP 限流返 `429`，重放同一 Webhook 两次 0 重复记录；双视口通过 |
-| **B4** | `B4.2` | `[ ]` | `apps/api/src/modules/admin/` + `apps/admin/` | 完整可实跑的 Vite 8 Admin 全栈运营后台框架（复用 `@starter/ui`：管理员登录、KPI 概览、学员与套餐管理、支付幂等日志、BullMQ 队列监控与重试） | `admin@starter.local` 实测 4 视图 0 报错 |
+| **B4** | `B4.2` | `[x]` | `apps/api/src/modules/admin/` + `apps/admin/` | 完整可实跑的 Vite 8 Admin 全栈运营后台框架（复用 `@app/ui`：管理员登录、KPI 概览、用户与套餐管理、支付幂等日志、BullMQ 队列监控与重试、审计/安全/指标/设置/反馈） | `admin@starter.local` 实测 8+ 视图 0 报错；`lint/typecheck/build/check` 通过 |
 | **B4** | `B4.3` | `[ ]` | `apps/web/src/app/page.tsx` + `components/landing/` | 高转化通用 SaaS 官网 Landing 模板（顶栏导航 / Hero / 核心能力展示 / 信任背书 / 用户口碑 / 定价 CTA / 页脚，100% 领域无关） | PC & H5 双视口视觉走查通过、0 业务耦合 |
 | **B4** | `B4.4` | `[x]` | `apps/api/src/` | 生产安全加固基线（`trustProxy` 白名单校验 + `@fastify/helmet` + `COOKIE_DOMAIN` + 生产强密钥启动拒止 `assertProductionSafety` + 原子 Refresh 轮换 `claimOnce` + 全局每日 LLM 预算熔断器 `llm-budget.ts`） | 单测覆盖弱密钥拒止、预算熔断与安全响应头 |
 | **B5** | `B5.1` | `[x]` | `e2e/` + `scripts/` | Playwright `auth.setup.ts`（按槽位拆分 `storageState` 防原子刷新重放）+ Chromium `mobile-h5` 仿真 + `smoke.spec.ts` 匿名探针守卫 + `scripts/bench.mjs` 接口压测模板 | `pnpm test:e2e` 双视口与压测模板就位 |

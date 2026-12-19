@@ -11,8 +11,8 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY packages ./packages
 COPY apps/web ./apps/web
-RUN pnpm install --frozen-lockfile --filter @starter/web...
-RUN pnpm --filter @starter/web... build
+RUN pnpm install --frozen-lockfile --filter @app/web...
+RUN pnpm --filter @app/web... build
 
 FROM node:22-alpine AS runner
 WORKDIR /app

@@ -1,5 +1,5 @@
 {
-  "name": "@starter/web",
+  "name": "@app/web",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -9,10 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@starter/api-client": "workspace:*",
-    "@starter/contract": "workspace:*",
-    "@starter/i18n": "workspace:*",
-    "@starter/ui": "workspace:*",
+    "@app/api-client": "workspace:*",
+    "@app/contract": "workspace:*",
+    "@app/i18n": "workspace:*",
+    "@app/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.91.0",
     "next": "^16.5.1",

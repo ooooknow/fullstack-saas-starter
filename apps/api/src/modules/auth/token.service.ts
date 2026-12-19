@@ -10,6 +10,10 @@ export interface TokenClaims {
   jti: string;
   type: "access" | "refresh";
   exp: number;
+  /** 会话版本：密码重置后自增，旧 Refresh Token 因版本不匹配而失效 */
+  sv: number;
+  /** 是否已完成 MFA（非 ADMIN 或未启用 MFA 时为 true） */
+  mfa: boolean;
 }
 
 export class JwtTokenService {
@@ -21,7 +25,13 @@ export class JwtTokenService {
     this.refreshKey = new TextEncoder().encode(env.JWT_REFRESH_SECRET);
   }
 
-  async issuePair(payload: { userId: string; role: "USER" | "ADMIN"; planTier: "FREE" | "PRO" }) {
+  async issuePair(payload: {
+    userId: string;
+    role: "USER" | "ADMIN";
+    planTier: "FREE" | "PRO";
+    sessionVersion?: number;
+    mfaVerified?: boolean;
+  }) {
     const accessJti = nanoid();
     const refreshJti = nanoid();
 
@@ -29,6 +39,8 @@ export class JwtTokenService {
       role: payload.role,
       planTier: payload.planTier,
       type: "access",
+      sv: payload.sessionVersion ?? 0,
+      mfa: payload.mfaVerified ?? true,
     })
       .setProtectedHeader({ alg: "HS256" })
       .setSubject(payload.userId)
@@ -41,6 +53,8 @@ export class JwtTokenService {
       role: payload.role,
       planTier: payload.planTier,
       type: "refresh",
+      sv: payload.sessionVersion ?? 0,
+      mfa: payload.mfaVerified ?? true,
     })
       .setProtectedHeader({ alg: "HS256" })
       .setSubject(payload.userId)
@@ -71,6 +85,8 @@ export class JwtTokenService {
         jti: String(payload.jti),
         type: "access",
         exp: typeof payload.exp === "number" ? payload.exp : 0,
+        sv: typeof payload.sv === "number" ? payload.sv : 0,
+        mfa: payload.mfa !== false,
       };
     } catch (error) {
       if (error instanceof AppError) throw error;
@@ -91,6 +107,8 @@ export class JwtTokenService {
         jti: String(payload.jti),
         type: "refresh",
         exp: typeof payload.exp === "number" ? payload.exp : 0,
+        sv: typeof payload.sv === "number" ? payload.sv : 0,
+        mfa: payload.mfa !== false,
       };
     } catch (error) {
       if (error instanceof AppError) throw error;
@@ -99,6 +117,7 @@ export class JwtTokenService {
   }
 
   remainingTtlSeconds(claims: TokenClaims, nowMs = Date.now()): number {
-    return Math.max(1, Math.ceil(claims.exp - nowMs / 1000));
+    const remaining = Math.ceil(claims.exp - nowMs / 1000);
+    return Math.max(1, remaining);
   }
 }

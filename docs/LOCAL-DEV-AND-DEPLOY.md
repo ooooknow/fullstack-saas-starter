@@ -6,7 +6,7 @@
 
 ## 一、 基于母版创建新项目的 3 步改名清单
 
-1. 将全局包前缀 `@starter/` 批量替换为 `@<your-app>/`；
+1. 将全局包前缀 `@app/` 批量替换为 `@<your-app>/`；
 2. 修改 `infra/docker-compose.yml` 中的容器名与宿主机端口，避免与本机其他项目冲突；
 3. 按业务更新 `.agents/project/project-overview.md` 与 `.agents/project/testing-env.md`。
 

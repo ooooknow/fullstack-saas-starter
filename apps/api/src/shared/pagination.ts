@@ -1,4 +1,4 @@
-import type { PaginationMeta, PaginationQuery } from "@starter/contract";
+import type { PaginationMeta, PaginationQuery } from "@app/contract";
 
 export function getPaginationOffset(query: PaginationQuery): {
   limit: number;
@@ -30,4 +30,9 @@ export function buildPaginatedResult<T>(params: {
       hasNext: params.page < totalPages,
     },
   };
+}
+
+/** 转义 LIKE/ILIKE 通配符，避免用户输入的 % / _ / \ 改变搜索语义 */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }

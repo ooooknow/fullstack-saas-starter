@@ -1,6 +1,6 @@
 "use client";
 
-import type { SseFrame } from "@starter/api-client";
+import type { SseFrame } from "@app/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../lib/api";
 

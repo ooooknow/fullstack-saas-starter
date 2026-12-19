@@ -9,6 +9,7 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   API_HOST: z.string().default("127.0.0.1"),
   API_PORT: z.coerce.number().int().positive().default(4100),
+  API_PUBLIC_URL: z.string().default("http://localhost:4100"),
   DATABASE_URL: z
     .string()
     .default("postgresql://starter:starter_dev_only@127.0.0.1:5437/starter_db"),
@@ -24,6 +25,20 @@ const EnvSchema = z.object({
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   COOKIE_DOMAIN: z.string().default(""),
   TRUST_PROXY: z.string().default("false"),
+  ADMIN_QUEUE_NAMES: z.string().default(""),
+  MFA_ENCRYPTION_KEY: z.string().default(""),
+  MFA_ISSUER: z.string().default("SaaS Starter"),
+  MFA_RECENT_TTL_SECONDS: z.coerce.number().int().positive().default(1800),
+  MFA_ENFORCE_ADMIN: z.enum(["true", "false"]).default("false"),
+  EMAIL_PROVIDER: z.enum(["none", "log", "resend"]).default("none"),
+  RESEND_API_KEY: z.string().default(""),
+  EMAIL_FROM: z.string().default("SaaS Starter <no-reply@localhost>"),
+  PASSWORD_RESET_TTL_SECONDS: z.coerce.number().int().positive().default(1800),
+  GOOGLE_CLIENT_ID: z.string().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().default(""),
+  GOOGLE_REDIRECT_URI: z.string().default(""),
+  AVATAR_ALLOWED_ORIGINS: z.string().default(""),
+  DEMO_MODE: z.enum(["true", "false"]).default("false"),
   LLM_DAILY_GLOBAL_LIMIT: z.coerce.number().int().nonnegative().default(0),
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   STORAGE_LOCAL_DIR: z.string().default(".uploads"),
@@ -115,4 +130,10 @@ export function assertProductionSafety(env: AppEnv): void {
     );
   }
   parseTrustProxy(env.TRUST_PROXY);
+
+  if (env.MFA_ENFORCE_ADMIN === "true" && env.MFA_ENCRYPTION_KEY.trim().length < 16) {
+    throw new Error(
+      "Production safety check failed: MFA_ENCRYPTION_KEY must be at least 16 characters when MFA_ENFORCE_ADMIN=true",
+    );
+  }
 }

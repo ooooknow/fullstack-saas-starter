@@ -1,6 +1,6 @@
 "use client";
 
-import type { QuotaSnapshotResponse } from "@starter/contract";
+import type { QuotaSnapshotResponse } from "@app/contract";
 import {
   AppSidebarLayout,
   Badge,
@@ -14,7 +14,7 @@ import {
   UserMenu,
   useTheme,
   useToast,
-} from "@starter/ui";
+} from "@app/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -51,13 +51,14 @@ function DashboardInner() {
 
   return (
     <AppSidebarLayout
-      storageKey="starter:sidebar:collapsed"
+      storageKey="app:sidebar:collapsed"
       labels={{
         collapseSidebar: t("common.collapseSidebar"),
         expandSidebar: t("common.expandSidebar"),
         openMenu: t("common.openMenu"),
         closeMenu: t("common.closeMenu"),
         closeBackdrop: t("common.closeBackdrop"),
+        primaryNav: t("common.primaryNav"),
       }}
       brand={
         <div className="flex items-center gap-2">

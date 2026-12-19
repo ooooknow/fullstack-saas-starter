@@ -1,4 +1,4 @@
-import { HealthResponseSchema, ReadinessResponseSchema } from "@starter/contract";
+import { HealthResponseSchema, ReadinessResponseSchema } from "@app/contract";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 

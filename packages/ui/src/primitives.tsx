@@ -4,6 +4,7 @@ import type {
   HTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
 import { twMerge } from "tailwind-merge";
@@ -45,6 +46,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading}
       className={cn(
         "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",
         variantStyles,
@@ -135,6 +137,39 @@ export function Textarea({ hasError = false, className, ...props }: TextareaProp
       )}
       {...props}
     />
+  );
+}
+
+export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={cn(
+        "h-9 rounded-lg border border-line bg-surface px-2 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-line-strong disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface FilterFormProps {
+  children: ReactNode;
+  onSubmit: () => void;
+  className?: string;
+}
+
+/** 统一筛选表单：负责 preventDefault 与响应式换行，避免每个页面重复。 */
+export function FilterForm({ children, onSubmit, className }: FilterFormProps) {
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+      className={cn("flex flex-wrap items-center gap-2", className)}
+    >
+      {children}
+    </form>
   );
 }
 

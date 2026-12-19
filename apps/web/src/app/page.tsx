@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Card, LocaleSwitcher, ThemeSwitcher, useTheme } from "@starter/ui";
+import { Badge, Button, Card, LocaleSwitcher, ThemeSwitcher, useTheme } from "@app/ui";
 import Link from "next/link";
 import { LOCALE_OPTIONS, useI18n } from "../providers/LocaleProvider";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Badge, Button, Card } from "@starter/ui";
+import { Badge, Button, Card } from "@app/ui";
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";

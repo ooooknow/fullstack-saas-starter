@@ -21,7 +21,7 @@ class FakeRedis implements RedisEvalLike {
   }
 }
 
-describe("@starter/api vertical-slice baseline", () => {
+describe("@app/api vertical-slice baseline", () => {
   it("GET /api/v1/health returns contract payload and x-request-id", async () => {
     const app = await buildApp({ env: loadEnv({ NODE_ENV: "test" }) });
     const res = await app.inject({ method: "GET", url: "/api/v1/health" });
@@ -61,7 +61,14 @@ describe("@starter/api vertical-slice baseline", () => {
 
   it("hides /docs in production and rate-limits public auth endpoints", async () => {
     const app = await buildApp({
-      env: loadEnv({ NODE_ENV: "production", AUTH_RATE_LIMIT_MAX: "2" }),
+      env: loadEnv({
+        NODE_ENV: "production",
+        AUTH_RATE_LIMIT_MAX: "2",
+        JWT_ACCESS_SECRET: "a".repeat(32),
+        JWT_REFRESH_SECRET: "b".repeat(32),
+        WEB_ORIGIN: "https://example.com",
+        ADMIN_ORIGIN: "https://admin.example.com",
+      }),
     });
 
     const docsRes = await app.inject({ method: "GET", url: "/docs" });
