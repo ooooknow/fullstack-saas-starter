@@ -181,6 +181,8 @@ export function withLlmBudget(
 export class InMemoryLlmBudgetRedis implements RedisEvalLike {
   private readonly store = new Map<string, { count: number; expiresAt: number }>();
 
+  constructor(private readonly now: () => number = Date.now) {}
+
   async eval(
     _script: string,
     _numkeys: number,
@@ -188,7 +190,7 @@ export class InMemoryLlmBudgetRedis implements RedisEvalLike {
   ): Promise<[number, number]> {
     const key = String(args[0]);
     const expireAt = Number(args[1]);
-    const now = Date.now();
+    const now = this.now();
     const existing = this.store.get(key);
 
     if (!existing || existing.expiresAt <= now) {
