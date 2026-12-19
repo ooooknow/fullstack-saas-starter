@@ -10,7 +10,7 @@ import { ERROR_MESSAGE_KEYS, type Locale, type MessageKey } from "@app/i18n";
 const viteEnv = (import.meta as ImportMeta & { readonly env?: Record<string, string | undefined> })
   .env;
 
-export const API_BASE_URL = (viteEnv?.VITE_API_URL?.trim() || "http://localhost:4100").replace(
+export let API_BASE_URL = (viteEnv?.VITE_API_URL?.trim() || "http://localhost:4100").replace(
   /\/$/,
   "",
 );
@@ -22,14 +22,36 @@ export function setApiLocale(locale: string | null) {
   currentLocale = locale;
 }
 
-const browserClient = createBrowserApiClient({
-  baseUrl: API_BASE_URL,
-  getLocale: () => currentLocale,
-});
+function createClient() {
+  return createBrowserApiClient({
+    baseUrl: API_BASE_URL,
+    getLocale: () => currentLocale,
+  });
+}
 
-export const apiClient = browserClient.apiClient;
-export const setAccessToken = browserClient.setAccessToken;
-export const subscribeUnauthorized = browserClient.subscribeUnauthorized;
+let browserClient = createClient();
+
+export function configureAdminApi(options: { baseUrl?: string } = {}): void {
+  if (options.baseUrl?.trim()) {
+    API_BASE_URL = options.baseUrl.trim().replace(/\/$/, "");
+  }
+  browserClient = createClient();
+}
+
+export const apiClient = {
+  request: <T>(path: string, init?: RequestInit & { skipAuthRefresh?: boolean }) =>
+    browserClient.apiClient.request<T>(path, init),
+  requestText: (path: string, init?: RequestInit & { skipAuthRefresh?: boolean }) =>
+    browserClient.apiClient.requestText(path, init),
+};
+
+export function setAccessToken(token: string | null): void {
+  browserClient.setAccessToken(token);
+}
+
+export function subscribeUnauthorized(listener: () => void): () => void {
+  return browserClient.subscribeUnauthorized(listener);
+}
 
 export function getErrorMessage(
   error: unknown,

@@ -184,6 +184,8 @@ export const AdminOverviewResponseSchema = z.object({
     paymentEvents: z.number().int().nonnegative(),
     failedJobs: z.number().int().nonnegative(),
   }),
+  /** 产品领域扩展统计：由 AdminDomainPort 注入 */
+  domain: z.record(z.string(), z.unknown()).optional(),
   generatedAt: z.string(),
 });
 

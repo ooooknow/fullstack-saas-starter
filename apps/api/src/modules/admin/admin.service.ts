@@ -118,6 +118,7 @@ export interface AdminServiceApi {
 /** 产品领域扩展端口：核心 Admin 不直接依赖业务表 */
 export interface AdminDomainPort {
   getUserUsageCounts?(userId: string): Promise<Record<string, number>>;
+  getOverviewDomain?(): Promise<Record<string, unknown>>;
 }
 
 export class AdminService extends AdminOperationsService implements AdminServiceApi {
@@ -188,6 +189,7 @@ export class AdminService extends AdminOperationsService implements AdminService
         paymentEvents: Number(paymentTotals[0]?.total ?? 0),
         failedJobs: queueSnapshot.reduce((sum, queue) => sum + queue.failed, 0),
       },
+      domain: await this.domain?.getOverviewDomain?.(),
       generatedAt: new Date().toISOString(),
     };
   }
