@@ -7,6 +7,7 @@ export {
   ClipboardList as AuditIcon,
   CreditCard as PaymentIcon,
   GraduationCap as BrandMark,
+  KeyRound as PermissionsIcon,
   Layers as QueueIcon,
   LayoutDashboard as OverviewIcon,
   MessageSquare as FeedbackIcon,

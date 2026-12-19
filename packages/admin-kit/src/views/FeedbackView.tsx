@@ -8,6 +8,7 @@ import type { MessageKey } from "@app/i18n";
 import { Button, type DataTableColumn, Modal, Select, StatusBadge, Textarea } from "@app/ui";
 import { useState } from "react";
 import { AdminListPage } from "../components/AdminListPage";
+import { BulkActionBar } from "../components/BulkActionBar";
 import { ExportButton } from "../components/ExportButton";
 import { apiClient, formatDateTime, getErrorMessage } from "../lib/api";
 import type { ExportColumn } from "../lib/export";
@@ -32,6 +33,7 @@ export function FeedbackView() {
   const { t, locale } = useI18n();
   const [selected, setSelected] = useState<FeedbackItem | null>(null);
   const [note, setNote] = useState("");
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
   const feedback = useAdminList<
     { status: FeedbackStatus | "ALL"; type: FeedbackType | "ALL" },
@@ -60,6 +62,23 @@ export function FeedbackView() {
     errorFallback: t("adminCommon.error"),
     onSuccess: () => {
       setSelected(null);
+      feedback.reload();
+    },
+  });
+
+  const bulkResolve = useAdminMutation<FeedbackItem[], number>({
+    request: async (items) => {
+      for (const item of items) {
+        await apiClient.request(`/api/v1/admin/feedback/${encodeURIComponent(item.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: "RESOLVED", adminNote: item.adminNote ?? null }),
+        });
+      }
+      return items.length;
+    },
+    successTitle: (count) => t("adminFeedback.bulkResolved", { count }),
+    onSuccess: () => {
+      setSelectedKeys(new Set());
       feedback.reload();
     },
   });
@@ -193,6 +212,34 @@ export function FeedbackView() {
                 next: t("adminCommon.nextPage"),
               }
             : undefined
+        }
+        selection={{
+          selectedKeys,
+          onChange: setSelectedKeys,
+          selectAllLabel: t("adminFeedback.selectAll"),
+          selectRowLabel: (row) => t("adminFeedback.selectRow", { id: (row as FeedbackItem).id }),
+        }}
+        bulkActions={
+          <BulkActionBar
+            selectedCount={selectedKeys.size}
+            selectedLabel={t("adminFeedback.selectedCount", { count: selectedKeys.size })}
+            totalLabel={t("adminFeedback.totalCount", { total: feedback.data?.items.length ?? 0 })}
+            clearLabel={t("adminFeedback.clearSelection")}
+            onClear={() => setSelectedKeys(new Set())}
+          >
+            <Button
+              size="sm"
+              loading={bulkResolve.loading}
+              onClick={() => {
+                const items = (feedback.data?.items ?? []).filter((item) =>
+                  selectedKeys.has(item.id),
+                );
+                if (items.length > 0) void bulkResolve.mutate(items);
+              }}
+            >
+              {t("adminFeedback.bulkResolve")}
+            </Button>
+          </BulkActionBar>
         }
       />
 

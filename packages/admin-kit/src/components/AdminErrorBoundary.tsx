@@ -1,5 +1,6 @@
 import { Button, Card } from "@app/ui";
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { reportClientError } from "../lib/telemetry.js";
 import { useI18n } from "../providers/I18nProvider";
 
 interface BoundaryLabels {
@@ -19,6 +20,12 @@ class Boundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    reportClientError({
+      message: error.message,
+      stack: error.stack,
+      source: "AdminErrorBoundary",
+      view: typeof window === "undefined" ? undefined : window.location.hash,
+    });
     console.error("Admin view crashed", error, info.componentStack);
   }
 

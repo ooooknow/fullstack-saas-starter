@@ -12,6 +12,7 @@ import { LoginView } from "./views/LoginView";
 import { MetricsView } from "./views/MetricsView";
 import { OverviewView } from "./views/OverviewView";
 import { PaymentEventsView } from "./views/PaymentEventsView";
+import { PermissionMatrixView } from "./views/PermissionMatrixView";
 import { QueuesView } from "./views/QueuesView";
 import { SecurityView } from "./views/SecurityView";
 import { SettingsView } from "./views/SettingsView";
@@ -25,6 +26,7 @@ const VIEWS: Record<AdminViewKey, ComponentType> = {
   queues: QueuesView,
   audit: AuditView,
   settings: SettingsView,
+  permissions: PermissionMatrixView,
   metrics: MetricsView,
   security: SecurityView,
 };

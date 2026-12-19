@@ -34,6 +34,7 @@ export interface AdminListPageProps<T> {
   onSortChange?: (sort: DataTableSort) => void;
   selection?: DataTableSelection;
   mobileCard?: (row: T) => ReactNode;
+  bulkActions?: ReactNode;
 }
 
 export function AdminListPage<T>({
@@ -59,10 +60,12 @@ export function AdminListPage<T>({
   onSortChange,
   selection,
   mobileCard,
+  bulkActions,
 }: AdminListPageProps<T>) {
   return (
     <AdminPage title={title} description={description} actions={actions}>
       {filters ? <div className="flex flex-wrap items-center gap-2">{filters}</div> : null}
+      {bulkActions}
       {error ? (
         <ErrorState
           title={errorTitle}

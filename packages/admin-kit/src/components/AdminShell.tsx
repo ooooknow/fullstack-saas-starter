@@ -21,6 +21,7 @@ import {
   MetricsIcon,
   OverviewIcon,
   PaymentIcon,
+  PermissionsIcon,
   QueueIcon,
   SecurityIcon,
   SettingsIcon,
@@ -35,6 +36,7 @@ export type AdminViewKey =
   | "queues"
   | "audit"
   | "settings"
+  | "permissions"
   | "metrics"
   | "security";
 
@@ -46,6 +48,7 @@ export const ADMIN_VIEW_ORDER: readonly AdminViewKey[] = [
   "queues",
   "audit",
   "settings",
+  "permissions",
   "metrics",
   "security",
 ];
@@ -69,6 +72,8 @@ function viewLabelKey(view: AdminViewKey): MessageKey {
       return "admin.audit";
     case "settings":
       return "admin.settings";
+    case "permissions":
+      return "admin.permissions";
     case "metrics":
       return "admin.metrics";
     case "security":
@@ -93,6 +98,8 @@ function viewIcon(view: AdminViewKey): ReactNode {
       return <AuditIcon className={className} />;
     case "settings":
       return <SettingsIcon className={className} />;
+    case "permissions":
+      return <PermissionsIcon className={className} />;
     case "metrics":
       return <MetricsIcon className={className} />;
     case "security":
