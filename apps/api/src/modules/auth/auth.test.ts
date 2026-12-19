@@ -12,6 +12,33 @@ import { JwtTokenService } from "./token.service.js";
 import { InMemoryTokenBlacklistStore } from "./token-blacklist.js";
 
 describe("B1.1 & B1.2 Starter Auth, RBAC, Quota Guard, and Pagination", () => {
+  it("returns anonymous session probe without throwing 401", async () => {
+    const app = await buildApp({ env: loadEnv({ NODE_ENV: "test" }) });
+    const anonymous = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/session",
+      payload: {},
+    });
+    expect(anonymous.statusCode).toBe(200);
+    expect(anonymous.json()).toEqual({ user: null });
+
+    const reg = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/register",
+      payload: { email: "session@starter.local", password: "StrongPassword_2026!" },
+    });
+    const session = reg.json();
+
+    const authenticated = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/session",
+      cookies: { app_access_token: session.tokens.accessToken },
+    });
+    expect(authenticated.statusCode).toBe(200);
+    expect(authenticated.json().user.id).toBe(session.user.id);
+    await app.close();
+  });
+
   it("handles register, 409 duplicate, 401 invalid password, refresh rotation, logout revocation, and Cookie/Bearer /me", async () => {
     const env = loadEnv({ NODE_ENV: "test" });
     const app = await buildApp({ env });

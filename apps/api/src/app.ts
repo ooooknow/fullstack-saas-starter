@@ -54,6 +54,7 @@ import { registerQuotaRoutes } from "./modules/quota/quota.route.js";
 import { createEmailProvider, type EmailProvider } from "./shared/email/email.provider.js";
 import { AppError } from "./shared/errors.js";
 import { createIpRateLimitHook } from "./shared/ip-rate-limiter.js";
+import { ApiMetrics, registerMetricsRoute } from "./shared/metrics.js";
 import {
   InMemoryQuotaRedis,
   QuotaLimiterService,
@@ -85,6 +86,7 @@ export interface BuildAppOptions {
   mfaRecentStore?: MfaRecentStore;
   passwordResetStore?: PasswordResetStore;
   oauthStateStore?: OAuthStateStore;
+  metrics?: ApiMetrics;
 }
 
 /**
@@ -127,6 +129,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(multipart, {
     limits: { fileSize: MAX_UPLOAD_SIZE_BYTES, files: 1 },
   });
+
+  const apiMetrics = options.metrics ?? new ApiMetrics();
+  app.addHook("onResponse", async (request, reply) => {
+    apiMetrics.observeRequest(
+      request.method,
+      request.routeOptions?.url ?? "unknown",
+      reply.statusCode,
+      reply.elapsedTime,
+    );
+  });
+  registerMetricsRoute(app, { metrics: apiMetrics });
 
   const enableApiDocs =
     env.ENABLE_API_DOCS !== undefined
@@ -309,6 +322,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       authService,
       authenticate,
       env,
+      tokenService,
+      tokenBlacklist,
       ipRateLimit: authIpRateLimit,
       storage,
       apiPublicUrl: env.API_PUBLIC_URL,
@@ -351,7 +366,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       tokenBlacklist,
       sessionVersionStore,
     );
-    registerAuthRoutes(app, { authService, authenticate, env });
+    registerAuthRoutes(app, { authService, authenticate, env, tokenService, tokenBlacklist });
   }
 
   return app;

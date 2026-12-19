@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { assertNoHorizontalOverflow } from "./helpers";
 
 const API_URL = process.env.E2E_API_URL ?? "http://127.0.0.1:4100";
 const WEB_URL = process.env.E2E_WEB_URL ?? "http://localhost:3100";
@@ -36,14 +37,6 @@ function attachAnonymousSmokeGuard(page: Page): () => void {
     expect(observed401ConsoleCount).toBeLessThanOrEqual(expectedAuth401Count);
     expect(unexpectedErrors).toEqual([]);
   };
-}
-
-async function assertNoHorizontalOverflow(page: Page) {
-  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(innerWidth + 1);
 }
 
 test.describe("Full-Stack SaaS Starter Smoke E2E", () => {

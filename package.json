@@ -36,7 +36,11 @@
     "sync:contract": "node scripts/contract-sync.mjs",
     "check:contract:sync": "node scripts/contract-sync.mjs --check",
     "check": "npm run check:adapters && npm run check:rules",
-    "ai:doctor": "node scripts/ai-hooks/doctor.mjs"
+    "ai:doctor": "node scripts/ai-hooks/doctor.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "check:web-budget": "node scripts/check-web-budget.mjs",
+    "check:docs": "node scripts/check-docs-sanitize.mjs",
+    "check:quality": "npm run check:licenses && npm run check:docs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

@@ -59,6 +59,14 @@ describe("@app/api vertical-slice baseline", () => {
     await downApp.close();
   });
 
+  it("exposes Prometheus /metrics", async () => {
+    const app = await buildApp({ env: loadEnv({ NODE_ENV: "test" }) });
+    const res = await app.inject({ method: "GET", url: "/metrics" });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("app_http_requests_total");
+    await app.close();
+  });
+
   it("hides /docs in production and rate-limits public auth endpoints", async () => {
     const app = await buildApp({
       env: loadEnv({

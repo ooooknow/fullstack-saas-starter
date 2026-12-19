@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export * from "./errors.js";
+
 export const PlanTierSchema = z.enum(["FREE", "PRO"]);
 export const UserRoleSchema = z.enum(["USER", "ADMIN"]);
 export const UserStatusSchema = z.enum(["ACTIVE", "DISABLED", "DELETED"]);
@@ -51,6 +53,11 @@ export const UserProfileSchema = z.object({
   role: UserRoleSchema,
   planTier: PlanTierSchema,
   createdAt: z.string().optional(),
+});
+
+/** 匿名会话探测：未登录返回 200 + user=null，避免首屏 401 噪声 */
+export const SessionProbeResponseSchema = z.object({
+  user: UserProfileSchema.nullable(),
 });
 
 export const RegisterInputSchema = z.object({
@@ -437,6 +444,7 @@ export type ReadinessResponse = z.infer<typeof ReadinessResponseSchema>;
 export type PaginationQuery = z.infer<typeof PaginationQuerySchema>;
 export type PaginationMeta = z.infer<typeof PaginationMetaSchema>;
 export type UserProfile = z.infer<typeof UserProfileSchema>;
+export type SessionProbeResponse = z.infer<typeof SessionProbeResponseSchema>;
 export type RegisterInput = z.infer<typeof RegisterInputSchema>;
 export type LoginInput = z.infer<typeof LoginInputSchema>;
 export type RefreshTokenInput = z.infer<typeof RefreshTokenInputSchema>;

@@ -14,6 +14,7 @@ import {
   RefreshTokenInputSchema,
   RegisterInputSchema,
   ResetPasswordInputSchema,
+  SessionProbeResponseSchema,
   UpdateMeInputSchema,
 } from "@app/contract";
 import type { FastifyInstance, FastifyReply, preHandlerHookHandler } from "fastify";
@@ -26,7 +27,12 @@ import {
   validateAndBuildUploadKey,
 } from "../../shared/storage/storage.port.js";
 import type { SystemSettingsService } from "../../shared/system-settings.js";
-import { type AuthCookieNames, DEFAULT_AUTH_COOKIES, LEGACY_AUTH_COOKIES } from "./auth.guard.js";
+import {
+  type AuthCookieNames,
+  DEFAULT_AUTH_COOKIES,
+  extractAccessToken,
+  LEGACY_AUTH_COOKIES,
+} from "./auth.guard.js";
 import {
   AVATAR_EXTENSION_BY_MIME,
   buildAvatarUrl,
@@ -38,6 +44,8 @@ import type { AuthService } from "./auth.service.js";
 import type { GoogleOAuthService } from "./google-oauth.service.js";
 import type { MfaService } from "./mfa.service.js";
 import type { PasswordResetService } from "./password-reset.service.js";
+import type { JwtTokenService } from "./token.service.js";
+import type { TokenBlacklistStore } from "./token-blacklist.js";
 
 function setAuthCookies(
   reply: FastifyReply,
@@ -92,6 +100,8 @@ export function registerAuthRoutes(
     googleOAuthEnabled?: boolean;
     settingsService?: SystemSettingsService;
     mfaService?: MfaService;
+    tokenService?: JwtTokenService;
+    tokenBlacklist?: TokenBlacklistStore;
   },
 ) {
   const cookieNames = deps.cookieNames ?? DEFAULT_AUTH_COOKIES;
@@ -460,7 +470,9 @@ export function registerAuthRoutes(
     },
     async (request, reply) => {
       const refreshToken =
-        request.body?.refreshToken ?? request.cookies?.[cookieNames.refreshCookieName];
+        request.body?.refreshToken ??
+        request.cookies?.[cookieNames.refreshCookieName] ??
+        request.cookies?.[LEGACY_AUTH_COOKIES.refreshCookieName];
 
       await deps.authService.logout({
         accessClaims: request.authUser,
@@ -468,6 +480,44 @@ export function registerAuthRoutes(
       });
       clearAuthCookies(reply, cookieNames, deps.env);
       return reply.status(200).send({ ok: true as const });
+    },
+  );
+
+  typed.post(
+    "/api/v1/auth/session",
+    {
+      config: authRateLimitConfig,
+      schema: {
+        tags: ["Auth"],
+        summary: "匿名会话探测（未登录返回 200 + user=null）",
+        response: { 200: SessionProbeResponseSchema },
+      },
+    },
+    async (request, reply) => {
+      const accessToken = extractAccessToken(request, cookieNames.accessCookieName);
+      if (accessToken && deps.tokenService) {
+        try {
+          const claims = await deps.tokenService.verifyAccess(accessToken);
+          if (!(await deps.tokenBlacklist?.isRevoked(claims.jti))) {
+            return { user: await deps.authService.getMe(claims.sub) };
+          }
+        } catch {
+          // 访问令牌过期或无效时继续尝试刷新令牌
+        }
+      }
+
+      const refreshToken =
+        request.cookies?.[cookieNames.refreshCookieName] ??
+        request.cookies?.[LEGACY_AUTH_COOKIES.refreshCookieName];
+      if (!refreshToken) return { user: null };
+
+      try {
+        const session = await deps.authService.refresh(refreshToken);
+        setAuthCookies(reply, session.tokens, deps.env, cookieNames);
+        return { user: session.user };
+      } catch {
+        return { user: null };
+      }
     },
   );
 
