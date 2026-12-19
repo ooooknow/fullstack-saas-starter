@@ -1,7 +1,8 @@
-import { LoginInputSchema } from "@app/contract";
+import { type LoginInput, LoginInputSchema } from "@app/contract";
 import { Button, Card, FormField, Input, LocaleSwitcher, ThemeSwitcher, useTheme } from "@app/ui";
 import { type FormEvent, useState } from "react";
 import { getErrorMessage } from "../lib/api";
+import { useZodForm } from "../lib/use-zod-form";
 import { useAdminAuth } from "../providers/AdminAuthProvider";
 import { LOCALE_OPTIONS, useI18n } from "../providers/I18nProvider";
 
@@ -14,41 +15,29 @@ export function LoginView() {
   const { mode, setMode } = useTheme();
   const { login, verifyMfa, forbidden, status, logout } = useAdminAuth();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
   const [mfaSubmitting, setMfaSubmitting] = useState(false);
   const [mfaError, setMfaError] = useState<string | null>(null);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitError(null);
-    setFieldErrors({});
-
-    const parsed = LoginInputSchema.safeParse({ email, password });
-    if (!parsed.success) {
-      const nextErrors: { email?: string; password?: string } = {};
-      for (const issue of parsed.error.issues) {
-        if (issue.path[0] === "email") nextErrors.email = t("auth.invalidEmail");
-        if (issue.path[0] === "password") nextErrors.password = t("auth.invalidPasswordMin");
+  const form = useZodForm<LoginInput>({
+    schema: LoginInputSchema,
+    initialValues: { email: "", password: "" },
+    mapIssue: (issue) => {
+      if (issue.path[0] === "email") return t("auth.invalidEmail");
+      if (issue.path[0] === "password") return t("auth.invalidPasswordMin");
+      return undefined;
+    },
+    onSubmit: async (values) => {
+      setSubmitError(null);
+      try {
+        const result = await login(values);
+        if (result === "forbidden") setSubmitError(t("adminLogin.forbidden"));
+      } catch (error) {
+        setSubmitError(getErrorMessage(error, t("auth.loginFailed"), t));
       }
-      setFieldErrors(nextErrors);
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const result = await login(parsed.data);
-      if (result === "forbidden") setSubmitError(t("adminLogin.forbidden"));
-    } catch (error) {
-      setSubmitError(getErrorMessage(error, t("auth.loginFailed"), t));
-    } finally {
-      setSubmitting(false);
-    }
-  }
+    },
+  });
 
   const errorMessage = forbidden && !submitError ? t("adminLogin.forbidden") : submitError;
 
@@ -140,21 +129,21 @@ export function LoginView() {
             </Button>
           </form>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <form onSubmit={form.handleSubmit} className="space-y-4" noValidate>
             <FormField
               label={t("adminLogin.email")}
               htmlFor="admin-email"
               required
-              error={fieldErrors.email}
+              error={form.fieldError("email")}
             >
               <Input
                 id="admin-email"
                 type="email"
                 autoComplete="username"
                 placeholder={t("auth.emailPlaceholder")}
-                value={email}
-                hasError={Boolean(fieldErrors.email)}
-                onChange={(event) => setEmail(event.target.value)}
+                value={form.values.email}
+                hasError={Boolean(form.fieldError("email"))}
+                onChange={(event) => form.setValue("email", event.target.value)}
               />
             </FormField>
 
@@ -162,21 +151,26 @@ export function LoginView() {
               label={t("adminLogin.password")}
               htmlFor="admin-password"
               required
-              error={fieldErrors.password}
+              error={form.fieldError("password")}
             >
               <Input
                 id="admin-password"
                 type="password"
                 autoComplete="current-password"
                 placeholder={t("auth.passwordPlaceholder")}
-                value={password}
-                hasError={Boolean(fieldErrors.password)}
-                onChange={(event) => setPassword(event.target.value)}
+                value={form.values.password}
+                hasError={Boolean(form.fieldError("password"))}
+                onChange={(event) => form.setValue("password", event.target.value)}
               />
             </FormField>
 
-            <Button type="submit" className="w-full" loading={submitting} disabled={submitting}>
-              {submitting ? t("adminLogin.loading") : t("adminLogin.submit")}
+            <Button
+              type="submit"
+              className="w-full"
+              loading={form.submitting}
+              disabled={form.submitting}
+            >
+              {form.submitting ? t("adminLogin.loading") : t("adminLogin.submit")}
             </Button>
           </form>
         )}

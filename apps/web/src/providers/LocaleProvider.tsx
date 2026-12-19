@@ -20,6 +20,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { setApiLocale } from "../lib/api";
 
 const STORAGE_KEY = "app:locale";
 const LEGACY_STORAGE_KEYS = ["starter:locale"];
@@ -55,6 +56,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = HTML_LANG_MAP[locale];
     document.title = translate(locale, "app.documentTitle");
+    setApiLocale(locale);
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {

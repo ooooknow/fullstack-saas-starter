@@ -1,55 +1,34 @@
-import { createApiClient, HttpRequestError } from "@app/api-client";
-import type { AuthSessionResponse } from "@app/contract";
+import { createBrowserApiClient, HttpRequestError } from "@app/api-client";
+import { ERROR_MESSAGE_KEYS, type MessageKey } from "@app/i18n";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:4100";
 
-let inMemoryAccessToken: string | null = null;
-const unauthorizedListeners = new Set<() => void>();
+let currentLocale: string | null = null;
 
-export function setAccessToken(token: string | null) {
-  inMemoryAccessToken = token;
+export function setApiLocale(locale: string | null) {
+  currentLocale = locale;
 }
 
-export function subscribeUnauthorized(listener: () => void): () => void {
-  unauthorizedListeners.add(listener);
-  return () => {
-    unauthorizedListeners.delete(listener);
-  };
-}
-
-export const apiClient = createApiClient({
+const browserClient = createBrowserApiClient({
   baseUrl: API_BASE_URL,
-  credentials: "include",
-  getAccessToken: () => inMemoryAccessToken,
-  refreshAccessToken: async () => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      if (!res.ok) {
-        inMemoryAccessToken = null;
-        return null;
-      }
-      const session = (await res.json()) as AuthSessionResponse;
-      inMemoryAccessToken = session.tokens.accessToken;
-      return inMemoryAccessToken;
-    } catch {
-      inMemoryAccessToken = null;
-      return null;
-    }
-  },
-  onUnauthorized: () => {
-    inMemoryAccessToken = null;
-    for (const listener of unauthorizedListeners) listener();
-  },
+  getLocale: () => currentLocale,
 });
 
-export function getErrorMessage(error: unknown, fallback = "Request failed"): string {
-  if (error instanceof HttpRequestError) return error.message;
+export const apiClient = browserClient.apiClient;
+export const setAccessToken = browserClient.setAccessToken;
+export const subscribeUnauthorized = browserClient.subscribeUnauthorized;
+
+export function getErrorMessage(
+  error: unknown,
+  fallback = "Request failed",
+  translate?: (key: MessageKey) => string,
+): string {
+  if (error instanceof HttpRequestError) {
+    const mappedKey = ERROR_MESSAGE_KEYS[error.code];
+    if (mappedKey && translate) return translate(mappedKey);
+    return error.message || fallback;
+  }
   if (error instanceof Error && error.message) return error.message;
   return fallback;
 }

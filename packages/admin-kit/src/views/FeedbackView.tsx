@@ -6,21 +6,24 @@ import type {
 } from "@app/contract";
 import type { MessageKey } from "@app/i18n";
 import {
-  Badge,
   Button,
   DataTable,
   type DataTableColumn,
   ErrorState,
   Modal,
+  PageHeader,
   Pagination,
   Select,
+  StatusBadge,
   Textarea,
-  useToast,
 } from "@app/ui";
 import { useState } from "react";
+import { ExportButton } from "../components/ExportButton";
 import { apiClient, formatDateTime, getErrorMessage } from "../lib/api";
-import { useApiResource } from "../lib/use-api";
-import { isMfaStepUpCancelled, useAdminAuth } from "../providers/AdminAuthProvider";
+import type { ExportColumn } from "../lib/export";
+import { PermissionGate } from "../lib/permissions";
+import { useAdminList } from "../lib/use-admin-list";
+import { useAdminMutation } from "../lib/use-admin-mutation";
 import { useI18n } from "../providers/I18nProvider";
 
 const PAGE_SIZE = 10;
@@ -37,54 +40,43 @@ const STATUS_KEY: Record<FeedbackStatus, MessageKey> = {
 
 export function FeedbackView() {
   const { t, locale } = useI18n();
-  const { pushToast } = useToast();
-  const { runWithMfaStepUp } = useAdminAuth();
-  const [statusFilter, setStatusFilter] = useState<FeedbackStatus | "ALL">("ALL");
-  const [typeFilter, setTypeFilter] = useState<FeedbackType | "ALL">("ALL");
-  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<FeedbackItem | null>(null);
   const [note, setNote] = useState("");
-  const [saving, setSaving] = useState(false);
 
-  const feedback = useApiResource<AdminFeedbackListResponse>(
-    `admin:feedback:${statusFilter}:${typeFilter}:${page}`,
-    () => {
-      const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
-      if (statusFilter !== "ALL") params.set("status", statusFilter);
-      if (typeFilter !== "ALL") params.set("type", typeFilter);
+  const feedback = useAdminList<
+    { status: FeedbackStatus | "ALL"; type: FeedbackType | "ALL" },
+    AdminFeedbackListResponse
+  >({
+    queryKey: "admin:feedback",
+    initialFilters: { status: "ALL", type: "ALL" },
+    pageSize: PAGE_SIZE,
+    request: ({ filters, page, pageSize }) => {
+      const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+      if (filters.status !== "ALL") params.set("status", filters.status);
+      if (filters.type !== "ALL") params.set("type", filters.type);
       return apiClient.request<AdminFeedbackListResponse>(
         `/api/v1/admin/feedback?${params.toString()}`,
       );
     },
-  );
+  });
+
+  const update = useAdminMutation<{ item: FeedbackItem; status: FeedbackStatus }, void>({
+    request: ({ item, status }) =>
+      apiClient.request(`/api/v1/admin/feedback/${encodeURIComponent(item.id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, adminNote: note.trim() || null }),
+      }),
+    successTitle: t("adminFeedback.updated"),
+    errorFallback: t("adminCommon.error"),
+    onSuccess: () => {
+      setSelected(null);
+      feedback.reload();
+    },
+  });
 
   function openUpdate(item: FeedbackItem) {
     setSelected(item);
     setNote(item.adminNote ?? "");
-  }
-
-  async function updateStatus(item: FeedbackItem, status: FeedbackStatus) {
-    setSaving(true);
-    try {
-      await runWithMfaStepUp(() =>
-        apiClient.request(`/api/v1/admin/feedback/${encodeURIComponent(item.id)}`, {
-          method: "PATCH",
-          body: JSON.stringify({ status, adminNote: note.trim() || null }),
-        }),
-      );
-      pushToast({ title: t("adminFeedback.updated"), variant: "success" });
-      setSelected(null);
-      feedback.reload();
-    } catch (error) {
-      if (isMfaStepUpCancelled(error)) return;
-      pushToast({
-        title: t("common.requestFailed"),
-        description: getErrorMessage(error, t("adminCommon.error"), t),
-        variant: "error",
-      });
-    } finally {
-      setSaving(false);
-    }
   }
 
   const columns: DataTableColumn<FeedbackItem>[] = [
@@ -93,10 +85,14 @@ export function FeedbackView() {
       header: t("adminFeedback.type"),
       render: (row) => (
         <div className="flex flex-wrap gap-1">
-          <Badge variant={row.type === "BUG" ? "danger" : "info"}>{t(TYPE_KEY[row.type])}</Badge>
-          <Badge variant={row.status === "OPEN" ? "warning" : "success"}>
-            {t(STATUS_KEY[row.status])}
-          </Badge>
+          <StatusBadge
+            label={t(TYPE_KEY[row.type])}
+            tone={row.type === "BUG" ? "danger" : row.type === "IDEA" ? "info" : "default"}
+          />
+          <StatusBadge
+            label={t(STATUS_KEY[row.status])}
+            tone={row.status === "OPEN" ? "warning" : "success"}
+          />
         </div>
       ),
     },
@@ -123,48 +119,70 @@ export function FeedbackView() {
       key: "actions",
       header: t("adminUsers.actions"),
       render: (row) => (
-        <Button size="sm" variant="secondary" onClick={() => openUpdate(row)}>
-          {row.status === "OPEN" ? t("adminFeedback.resolve") : t("adminFeedback.reopen")}
-        </Button>
+        <PermissionGate permission="feedback.write" fallback={<span>—</span>}>
+          <Button size="sm" variant="secondary" onClick={() => openUpdate(row)}>
+            {row.status === "OPEN" ? t("adminFeedback.resolve") : t("adminFeedback.reopen")}
+          </Button>
+        </PermissionGate>
       ),
     },
   ];
 
-  const meta = feedback.data?.pagination;
+  const exportColumns: ExportColumn<FeedbackItem>[] = [
+    { key: "id", header: "ID", value: (row) => row.id },
+    { key: "type", header: t("adminFeedback.type"), value: (row) => t(TYPE_KEY[row.type]) },
+    {
+      key: "status",
+      header: t("adminFeedback.status"),
+      value: (row) => t(STATUS_KEY[row.status]),
+    },
+    { key: "content", header: t("adminFeedback.content"), value: (row) => row.content },
+    { key: "userEmail", header: t("adminFeedback.user"), value: (row) => row.userEmail ?? "" },
+    { key: "createdAt", header: "Created", value: (row) => row.createdAt },
+    { key: "adminNote", header: t("adminFeedback.note"), value: (row) => row.adminNote ?? "" },
+  ];
+
+  const meta = feedback.pagination;
   const totalPages = meta ? Math.max(1, meta.totalPages) : 1;
 
   return (
     <section className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">{t("adminFeedback.title")}</h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            aria-label={t("adminFeedback.status")}
-            value={statusFilter}
-            onChange={(event) => {
-              setPage(1);
-              setStatusFilter(event.target.value as FeedbackStatus | "ALL");
-            }}
-          >
-            <option value="ALL">{t("adminUsers.allStatus")}</option>
-            <option value="OPEN">{t("adminFeedback.status.OPEN")}</option>
-            <option value="RESOLVED">{t("adminFeedback.status.RESOLVED")}</option>
-          </Select>
-          <Select
-            aria-label={t("adminFeedback.type")}
-            value={typeFilter}
-            onChange={(event) => {
-              setPage(1);
-              setTypeFilter(event.target.value as FeedbackType | "ALL");
-            }}
-          >
-            <option value="ALL">{t("adminCommon.all")}</option>
-            <option value="BUG">{t("adminFeedback.type.BUG")}</option>
-            <option value="IDEA">{t("adminFeedback.type.IDEA")}</option>
-            <option value="OTHER">{t("adminFeedback.type.OTHER")}</option>
-          </Select>
-        </div>
-      </header>
+      <PageHeader
+        title={t("adminFeedback.title")}
+        actions={
+          <>
+            <Select
+              aria-label={t("adminFeedback.status")}
+              value={feedback.filters.status}
+              onChange={(event) =>
+                feedback.setFilter("status", event.target.value as FeedbackStatus | "ALL")
+              }
+            >
+              <option value="ALL">{t("adminUsers.allStatus")}</option>
+              <option value="OPEN">{t("adminFeedback.status.OPEN")}</option>
+              <option value="RESOLVED">{t("adminFeedback.status.RESOLVED")}</option>
+            </Select>
+            <Select
+              aria-label={t("adminFeedback.type")}
+              value={feedback.filters.type}
+              onChange={(event) =>
+                feedback.setFilter("type", event.target.value as FeedbackType | "ALL")
+              }
+            >
+              <option value="ALL">{t("adminCommon.all")}</option>
+              <option value="BUG">{t("adminFeedback.type.BUG")}</option>
+              <option value="IDEA">{t("adminFeedback.type.IDEA")}</option>
+              <option value="OTHER">{t("adminFeedback.type.OTHER")}</option>
+            </Select>
+            <ExportButton
+              rows={feedback.data?.items ?? []}
+              columns={exportColumns}
+              filename="feedback.csv"
+              label={t("adminFeedback.export")}
+            />
+          </>
+        }
+      />
 
       {feedback.status === "error" ? (
         <ErrorState
@@ -185,10 +203,10 @@ export function FeedbackView() {
 
       {meta ? (
         <Pagination
-          page={page}
+          page={feedback.page}
           totalPages={totalPages}
           hasNext={meta.hasNext}
-          onPageChange={setPage}
+          onPageChange={feedback.setPage}
           labels={{
             total: t("adminCommon.total", { total: meta.total }),
             page: t("adminCommon.page", { page: meta.page, totalPages }),
@@ -210,24 +228,28 @@ export function FeedbackView() {
             <Button variant="secondary" size="sm" onClick={() => setSelected(null)}>
               {t("common.cancel")}
             </Button>
-            {selected?.status === "OPEN" ? (
-              <Button
-                size="sm"
-                loading={saving}
-                onClick={() => void updateStatus(selected, "RESOLVED")}
-              >
-                {t("adminFeedback.resolve")}
-              </Button>
-            ) : selected ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                loading={saving}
-                onClick={() => void updateStatus(selected, "OPEN")}
-              >
-                {t("adminFeedback.reopen")}
-              </Button>
-            ) : null}
+            <PermissionGate permission="feedback.write">
+              {selected?.status === "OPEN" ? (
+                <Button
+                  size="sm"
+                  loading={update.loading}
+                  onClick={() =>
+                    selected && void update.mutate({ item: selected, status: "RESOLVED" })
+                  }
+                >
+                  {t("adminFeedback.resolve")}
+                </Button>
+              ) : selected ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={update.loading}
+                  onClick={() => void update.mutate({ item: selected, status: "OPEN" })}
+                >
+                  {t("adminFeedback.reopen")}
+                </Button>
+              ) : null}
+            </PermissionGate>
           </>
         }
       >
@@ -238,8 +260,8 @@ export function FeedbackView() {
           <Textarea
             rows={4}
             value={note}
+            aria-label={t("adminFeedback.note")}
             onChange={(event) => setNote(event.target.value)}
-            placeholder={t("adminFeedback.note")}
           />
         </div>
       </Modal>
