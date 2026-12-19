@@ -16,11 +16,14 @@ import type {
   AdminQueueListResponse,
   AdminQueueRetryResponse,
   AdminQueueSnapshot,
+  AdminSearchItem,
+  AdminSearchQuery,
+  AdminSearchResponse,
   AdminSystemSettings,
   AdminUpdateFeedbackInput,
   FeedbackItem,
 } from "@app/contract";
-import { and, count, desc, eq, ilike, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import type { AppDatabase } from "../../db/client.js";
 import {
   adminAuditLogs,
@@ -61,6 +64,71 @@ export class AdminOperationsService {
     this.queueInspector = deps.queueInspector;
     this.settingsService = deps.settingsService;
     this.metricsService = deps.metricsService;
+  }
+
+  async search(query: AdminSearchQuery): Promise<AdminSearchResponse> {
+    const term = `%${escapeLike(query.q.trim())}%`;
+    const limit = query.limit;
+    const [userRows, feedbackRows, auditRows] = await Promise.all([
+      this.db
+        .select({ id: users.id, email: users.email, nickname: users.nickname })
+        .from(users)
+        .where(or(ilike(users.email, term), ilike(users.nickname, term)))
+        .limit(limit),
+      this.db
+        .select({
+          id: feedbackEntries.id,
+          content: feedbackEntries.content,
+          status: feedbackEntries.status,
+        })
+        .from(feedbackEntries)
+        .where(ilike(feedbackEntries.content, term))
+        .orderBy(desc(feedbackEntries.createdAt))
+        .limit(limit),
+      this.db
+        .select({
+          id: adminAuditLogs.id,
+          action: adminAuditLogs.action,
+          actorEmail: adminAuditLogs.actorEmail,
+          targetId: adminAuditLogs.targetId,
+        })
+        .from(adminAuditLogs)
+        .where(
+          or(
+            ilike(adminAuditLogs.action, term),
+            ilike(adminAuditLogs.actorEmail, term),
+            ilike(adminAuditLogs.targetId, term),
+          ),
+        )
+        .orderBy(desc(adminAuditLogs.createdAt))
+        .limit(limit),
+    ]);
+
+    const items: AdminSearchItem[] = [
+      ...userRows.map((row) => ({
+        id: row.id,
+        type: "user" as const,
+        title: row.email,
+        subtitle: row.nickname,
+        target: "users" as const,
+      })),
+      ...feedbackRows.map((row) => ({
+        id: row.id,
+        type: "feedback" as const,
+        title: row.content.slice(0, 80),
+        subtitle: row.status,
+        target: "feedback" as const,
+      })),
+      ...auditRows.map((row) => ({
+        id: row.id,
+        type: "audit" as const,
+        title: row.action,
+        subtitle: `${row.actorEmail} · ${row.targetId}`,
+        target: "audit" as const,
+      })),
+    ];
+
+    return { items: items.slice(0, limit) };
   }
 
   async listAuditLogs(query: AdminAuditLogsQuery): Promise<AdminAuditLogsListResponse> {

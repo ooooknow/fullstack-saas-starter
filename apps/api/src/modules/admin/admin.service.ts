@@ -16,6 +16,8 @@ import type {
   AdminQueueRetryResponse,
   AdminQueueSnapshot,
   AdminQuotaOverrides,
+  AdminSearchQuery,
+  AdminSearchResponse,
   AdminSubscriptionStatus,
   AdminSystemSettings,
   AdminUpdateFeedbackInput,
@@ -51,6 +53,7 @@ import type { QueueInspector } from "./queue-inspector.js";
  */
 export interface AdminServiceApi {
   getOverview(): Promise<AdminOverviewResponse>;
+  search(query: AdminSearchQuery): Promise<AdminSearchResponse>;
   listUsers(query: AdminUsersQuery): Promise<AdminUsersListResponse>;
   updateUserPlan(
     actorId: string,

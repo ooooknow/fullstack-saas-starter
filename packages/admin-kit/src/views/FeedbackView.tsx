@@ -5,19 +5,9 @@ import type {
   FeedbackType,
 } from "@app/contract";
 import type { MessageKey } from "@app/i18n";
-import {
-  Button,
-  DataTable,
-  type DataTableColumn,
-  ErrorState,
-  Modal,
-  PageHeader,
-  Pagination,
-  Select,
-  StatusBadge,
-  Textarea,
-} from "@app/ui";
+import { Button, type DataTableColumn, Modal, Select, StatusBadge, Textarea } from "@app/ui";
 import { useState } from "react";
+import { AdminListPage } from "../components/AdminListPage";
 import { ExportButton } from "../components/ExportButton";
 import { apiClient, formatDateTime, getErrorMessage } from "../lib/api";
 import type { ExportColumn } from "../lib/export";
@@ -146,8 +136,8 @@ export function FeedbackView() {
   const totalPages = meta ? Math.max(1, meta.totalPages) : 1;
 
   return (
-    <section className="space-y-4">
-      <PageHeader
+    <>
+      <AdminListPage
         title={t("adminFeedback.title")}
         actions={
           <>
@@ -182,39 +172,29 @@ export function FeedbackView() {
             />
           </>
         }
+        columns={columns}
+        rows={feedback.data?.items ?? []}
+        rowKey={(row) => row.id}
+        loading={feedback.status === "loading" && !feedback.data}
+        emptyTitle={t("adminFeedback.empty")}
+        error={feedback.status === "error" ? feedback.error : null}
+        errorTitle={t("common.loadFailed")}
+        errorMessage={getErrorMessage(feedback.error, t("adminCommon.error"), t)}
+        onRetry={feedback.reload}
+        retryLabel={t("adminCommon.retry")}
+        pagination={meta}
+        onPageChange={feedback.setPage}
+        paginationLabels={
+          meta
+            ? {
+                total: t("adminCommon.total", { total: meta.total }),
+                page: t("adminCommon.page", { page: meta.page, totalPages }),
+                previous: t("adminCommon.previousPage"),
+                next: t("adminCommon.nextPage"),
+              }
+            : undefined
+        }
       />
-
-      {feedback.status === "error" ? (
-        <ErrorState
-          title={t("common.loadFailed")}
-          message={getErrorMessage(feedback.error, t("adminCommon.error"), t)}
-          onRetry={feedback.reload}
-          retryLabel={t("adminCommon.retry")}
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          rows={feedback.data?.items ?? []}
-          rowKey={(row) => row.id}
-          loading={feedback.status === "loading" && !feedback.data}
-          emptyTitle={t("adminFeedback.empty")}
-        />
-      )}
-
-      {meta ? (
-        <Pagination
-          page={feedback.page}
-          totalPages={totalPages}
-          hasNext={meta.hasNext}
-          onPageChange={feedback.setPage}
-          labels={{
-            total: t("adminCommon.total", { total: meta.total }),
-            page: t("adminCommon.page", { page: meta.page, totalPages }),
-            previous: t("adminCommon.previousPage"),
-            next: t("adminCommon.nextPage"),
-          }}
-        />
-      ) : null}
 
       <Modal
         open={Boolean(selected)}
@@ -265,6 +245,6 @@ export function FeedbackView() {
           />
         </div>
       </Modal>
-    </section>
+    </>
   );
 }

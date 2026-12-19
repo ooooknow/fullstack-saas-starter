@@ -15,6 +15,8 @@ import {
   AdminQueueListResponseSchema,
   AdminQueueRetryResponseSchema,
   AdminQueueSnapshotSchema,
+  AdminSearchQuerySchema,
+  AdminSearchResponseSchema,
   AdminSystemSettingsSchema,
   AdminUpdateFeedbackInputSchema,
   AdminUpdateUserPlanInputSchema,
@@ -84,6 +86,20 @@ export function registerAdminRoutes(
       },
     },
     async () => deps.adminService.getOverview(),
+  );
+
+  typed.get(
+    "/api/v1/admin/search",
+    {
+      preHandler: adminOnly,
+      schema: {
+        tags: ["Admin"],
+        summary: "Admin 全局搜索（用户 / 反馈 / 审计）",
+        querystring: AdminSearchQuerySchema,
+        response: { 200: AdminSearchResponseSchema },
+      },
+    },
+    async (request) => deps.adminService.search(request.query),
   );
 
   typed.get(

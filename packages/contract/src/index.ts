@@ -436,6 +436,23 @@ export const AdminPaymentEventsListResponseSchema = z.object({
   pagination: PaginationMetaSchema,
 });
 
+export const AdminSearchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(100),
+  limit: z.coerce.number().int().min(1).max(20).default(8),
+});
+
+export const AdminSearchItemSchema = z.object({
+  id: z.string(),
+  type: z.enum(["user", "feedback", "audit"]),
+  title: z.string(),
+  subtitle: z.string().nullable(),
+  target: z.enum(["users", "feedback", "audit"]),
+});
+
+export const AdminSearchResponseSchema = z.object({
+  items: z.array(AdminSearchItemSchema),
+});
+
 export type PlanTier = z.infer<typeof PlanTierSchema>;
 export type UserRole = z.infer<typeof UserRoleSchema>;
 export type UserStatus = z.infer<typeof UserStatusSchema>;
@@ -510,3 +527,6 @@ export type AdminAuthEventsListResponse = z.infer<typeof AdminAuthEventsListResp
 export type AdminPaymentEventItem = z.infer<typeof AdminPaymentEventItemSchema>;
 export type AdminPaymentEventsQuery = z.infer<typeof AdminPaymentEventsQuerySchema>;
 export type AdminPaymentEventsListResponse = z.infer<typeof AdminPaymentEventsListResponseSchema>;
+export type AdminSearchQuery = z.infer<typeof AdminSearchQuerySchema>;
+export type AdminSearchItem = z.infer<typeof AdminSearchItemSchema>;
+export type AdminSearchResponse = z.infer<typeof AdminSearchResponseSchema>;

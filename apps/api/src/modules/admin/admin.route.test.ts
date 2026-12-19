@@ -53,6 +53,17 @@ function stubService(): AdminServiceApi {
       },
       generatedAt: now,
     })),
+    search: vi.fn(async () => ({
+      items: [
+        {
+          id: "u_1",
+          type: "user",
+          title: "user@example.com",
+          subtitle: "User",
+          target: "users",
+        },
+      ],
+    })),
     listQueues: vi.fn(async () => ({
       items: [{ name: "demo", waiting: 0, active: 0, completed: 0, failed: 0, paused: false }],
     })),
@@ -111,6 +122,18 @@ describe("admin generic routes", () => {
     expect(updated.statusCode).toBe(200);
     expect(updated.json().planTier).toBe("PRO");
     expect(service.updateUserPlan).toHaveBeenCalledOnce();
+    await app.close();
+  });
+
+  it("searches users/feedback/audit through the aggregate endpoint", async () => {
+    const app = buildTestApp(stubService());
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/admin/search?q=user&limit=5",
+      headers: { "x-role": "ADMIN" },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().items[0]).toMatchObject({ type: "user", target: "users" });
     await app.close();
   });
 
